@@ -1,0 +1,32 @@
+/* Só media queries do Contato. */
+@media (max-width: 900px) {
+    .cont-grade {
+        grid-template-columns: 1fr;
+        gap: var(--esp-4);
+    }
+}
+
+@media (max-width: 552px) {
+    .cont-frase {
+        font-size: var(--texto);
+    }
+
+    .cont-lado {
+        padding: var(--esp-3) var(--esp-2);
+    }
+
+    .cont-form-campos {
+        padding: var(--esp-3) var(--esp-2) var(--esp-1);
+    }
+
+    .cont-form-base,
+    .cont-passos,
+    .cont-resultado {
+        padding-left: var(--esp-2);
+        padding-right: var(--esp-2);
+    }
+
+    .cont-enviar {
+        width: 100%;
+    }
+}

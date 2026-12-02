@@ -1,0 +1,175 @@
+/* Camada fixa da foto. Ela começa no topo da tela e vai até 124vh, para a foto poder subir
+   sem ser cortada. A foto fica encostada no fundo da camada, ou seja, surge na metade de
+   baixo da tela.
+
+   A foto só aparece ABAIXO da linha (--ei, em px a partir do topo dela), que sobe com a
+   rolagem: ela surge aos poucos, com a testa escura. Depois a foto sobe (--ty) até o lugar
+   do nome. A máscara fica na própria foto (e não na camada inteira) para o navegador
+   redesenhar só a área da foto a cada quadro. */
+.developer-human {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 124vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    pointer-events: none;
+}
+
+.developer-me {
+    position: relative;
+    width: min(36vw, 84vh);
+    height: auto;
+    display: block;
+    transform: translateY(var(--ty, 0px));
+    will-change: transform;
+    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--ei, 3000px) - 20vh), #000 var(--ei, 3000px));
+    mask-image: linear-gradient(to bottom, transparent calc(var(--ei, 3000px) - 20vh), #000 var(--ei, 3000px));
+}
+
+/* O developer fica embaixo e o robô cobre ele por cima, os dois do mesmo tamanho e na
+   posição original (o developer NÃO é encolhido nem deslocado para caber no robô).
+   A "lanterna" é uma bola que o robo.js move com --mx e --my (em px, a partir do canto da
+   foto) e abre com --raio:
+   - no robô a bola é um FURO (o robô some dentro dela);
+   - no developer a bola é a ÚNICA parte visível (o developer só aparece dentro dela).
+   Assim, com a bola fechada só o robô aparece, e dentro da bola aparece o developer
+   inteiro, inclusive o cabelo e os ombros que passam do contorno do robô. */
+/* As máscaras da bola só existem enquanto a bola está aberta (a classe .lanterna é ligada
+   pelo robo.js). Com a bola fechada, o developer fica escondido e o robô não tem máscara:
+   o navegador não precisa compor 3 máscaras juntas enquanto a foto sobe na rolagem. */
+.developer-recorte {
+    display: block;
+    width: 100%;
+    visibility: hidden;
+}
+
+.developer-foto {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.developer-robo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.lanterna .developer-recorte {
+    visibility: visible;
+    -webkit-mask-image: radial-gradient(circle var(--raio, 0px) at var(--mx, -999px) var(--my, -999px), #000 0, #000 55%, transparent 100%);
+    mask-image: radial-gradient(circle var(--raio, 0px) at var(--mx, -999px) var(--my, -999px), #000 0, #000 55%, transparent 100%);
+}
+
+.lanterna .developer-robo {
+    -webkit-mask-image: radial-gradient(circle var(--raio, 0px) at var(--mx, -999px) var(--my, -999px), transparent 0, transparent 55%, #000 100%);
+    mask-image: radial-gradient(circle var(--raio, 0px) at var(--mx, -999px) var(--my, -999px), transparent 0, transparent 55%, #000 100%);
+}
+
+/* Modo de teste ?teste=semrobo: só o developer, sem robô e sem bola (veja o robo.js) */
+.teste-semrobo .developer-robo { display: none; }
+.teste-semrobo .developer-recorte { visibility: visible; }
+
+/* ---------- A seção e o texto "Sobre mim" ---------- */
+/* A seção tem a altura da rolagem do efeito. Ela não tem fundo: a foto fixa aparece por
+   trás. O texto fica acima da foto (z-index) e rola normalmente. */
+.sobre-mim {
+    position: relative;
+    z-index: var(--z-secao);
+    width: 100%;
+    min-height: 200vh;
+}
+
+/* Desktop: o texto entra nas laterais da foto, que fica no centro (36vw). Começa abaixo da
+   primeira tela, para só aparecer depois de o nome sumir. */
+.sobre-texto {
+    /* acima da foto fixa (as duas estão dentro da mesma seção) */
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr min(36vw, 84vh) 1fr;
+    column-gap: var(--coluna-gap);
+    align-items: start;
+    padding: 115vh var(--margem) var(--esp-6);
+}
+
+.sobre-bloco {
+    max-width: 34ch;
+}
+
+.sobre-bloco:first-child {
+    grid-column: 1;
+    justify-self: end;
+}
+
+.sobre-onde {
+    grid-column: 3;
+    justify-self: start;
+}
+
+.sobre-titulo {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: var(--titulo-secao);
+    line-height: 1;
+    margin-bottom: var(--esp-3);
+}
+
+.sobre-bloco p {
+    color: var(--cor-texto-fraco);
+    margin-bottom: var(--esp-2);
+}
+
+/* "Com o que trabalho" como placa de máquina: rótulo e valor lado a lado, linhas tracejadas */
+.placa {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, min-content) 1fr; /* cresce até a palavra mais longa caber */
+    border-top: 1px dashed var(--cor-borda);
+}
+
+.placa dt,
+.placa dd {
+    padding: var(--esp-2) 0;
+    border-bottom: 1px dashed var(--cor-borda);
+}
+
+.placa dt {
+    font-weight: 600;
+    color: var(--cor-texto);
+    padding-right: var(--esp-2);
+}
+
+.placa dd {
+    color: var(--cor-texto-fraco);
+}
+
+/* ---------- Texto surgindo (sobre-mim/surgir.js), a mesma entrada do nome ---------- */
+.surgir-palavra {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.surgir .surgir-peca {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.6em);
+    filter: blur(8px);
+}
+
+.surgir.surgir-rodando .surgir-peca {
+    animation: surgir-peca 0.9s cubic-bezier(0.16, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes surgir-peca {
+    to {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+    }
+}

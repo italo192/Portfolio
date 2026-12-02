@@ -1,0 +1,484 @@
+/* Serviços: mapa de conexões (servicos/mapa.js). O centro é o negócio de quem contrata; os
+   serviços ficam em volta, ligados por fios tracejados que correm devagar. O serviço ativo acende
+   o fio, um pulso de luz corre do centro até ele, e o painel ao lado desenha a ilustração e lista
+   os projetos que o provam. Depois, "Como trabalho". */
+.mapa {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--esp-5);
+    align-items: center;
+}
+
+/* ---------- O mapa ---------- */
+.mapa-palco {
+    position: relative;
+    aspect-ratio: 1 / 0.92;
+}
+
+.mapa-fios {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.mapa-fio,
+.mapa-pulso {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+}
+
+/* Fio parado: tracejado que corre do centro para fora */
+.mapa-fio {
+    stroke: var(--cor-borda);
+    stroke-width: 1.5;
+    stroke-dasharray: 1.6 1.6;
+    animation: fio-corre 6s linear infinite;
+    transition: stroke 0.4s;
+}
+
+@keyframes fio-corre {
+    to { stroke-dashoffset: -32; }
+}
+
+.mapa-fio.ativo {
+    stroke: var(--cor-destaque);
+    stroke-dasharray: none;
+}
+
+/* Pulso: um trecho de luz que corre do centro até o serviço ativo */
+.mapa-pulso {
+    stroke: #BFF3FF;
+    stroke-width: 3;
+    stroke-dasharray: 14 86;
+    stroke-dashoffset: 14;
+    opacity: 0;
+    filter: drop-shadow(0 0 4px var(--cor-destaque));
+}
+
+.mapa-pulso.ativo {
+    opacity: 1;
+    animation: pulso-corre 1.6s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+
+@keyframes pulso-corre {
+    from { stroke-dashoffset: 14; }
+    to   { stroke-dashoffset: -86; }
+}
+
+/* O centro: círculo com um anel que pulsa */
+.mapa-centro {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(104px, 13vw, 150px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #0E1A22, var(--cor-superficie) 70%);
+    border: 1px solid rgba(56, 214, 255, 0.5);
+    box-shadow: 0 0 40px -8px rgba(56, 214, 255, 0.45), inset 0 0 24px rgba(56, 214, 255, 0.08);
+    text-align: center;
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+    line-height: 1;
+    padding: var(--esp-2);
+}
+
+.mapa-centro::before,
+.mapa-centro::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px solid var(--cor-destaque);
+    animation: anel 3.2s ease-out infinite;
+    pointer-events: none;
+}
+
+.mapa-centro::after {
+    animation-delay: 1.6s;
+}
+
+@keyframes anel {
+    from { transform: scale(1); opacity: 0.6; }
+    to   { transform: scale(1.7); opacity: 0; }
+}
+
+/* Os serviços: flutuam devagar, cada um no seu ritmo */
+.mapa-no {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 12px 18px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 999px;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    animation: flutua 5s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.8s);
+    transition: border-color 0.35s, background 0.35s, box-shadow 0.35s, scale 0.35s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+@keyframes flutua {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+.mapa-no-num {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--cor-texto-fraco);
+    transition: color 0.35s;
+}
+
+.mapa-no-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+    line-height: 1;
+}
+
+.mapa-no:hover {
+    border-color: rgba(56, 214, 255, 0.5);
+}
+
+.mapa-no.ativo {
+    border-color: var(--cor-destaque);
+    background: #0B1A22;
+    box-shadow: 0 0 0 4px rgba(56, 214, 255, 0.12), 0 0 32px -6px rgba(56, 214, 255, 0.6);
+    scale: 1.08;
+}
+
+.mapa-no.ativo .mapa-no-num {
+    color: var(--cor-destaque);
+}
+
+.mapa-no:focus-visible {
+    outline: 2px solid var(--cor-destaque);
+    outline-offset: 4px;
+}
+
+/* ---------- O painel ---------- */
+.mapa-painel {
+    position: relative;
+    padding: var(--esp-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: calc(var(--raio) * 3);
+    background: var(--cor-superficie);
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+}
+
+.mapa-ilustra {
+    padding-bottom: var(--esp-3);
+    border-bottom: 1px dashed var(--cor-borda);
+}
+
+.mapa-ilustra svg {
+    max-height: 240px;
+}
+
+/* A ilustração se desenha traço a traço a cada troca de serviço */
+.mapa-ilustra .tr {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.7, 0, 0.2, 1), fill-opacity 0.6s;
+}
+
+.mapa-ilustra.desenhar .tr {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+}
+
+.mapa-ilustra text {
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.mapa-ilustra.desenhar text {
+    opacity: 1;
+    transition-delay: 0.8s;
+}
+
+.mapa-detalhe {
+    display: none;
+}
+
+.mapa-detalhe.ativo {
+    display: block;
+    animation: detalhe-entra 0.6s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+@keyframes detalhe-entra {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.mapa-detalhe-num {
+    display: block;
+    color: var(--cor-destaque);
+    font-size: var(--texto-pequeno);
+    letter-spacing: 0.12em;
+    margin-bottom: var(--esp-1);
+}
+
+.mapa-detalhe-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.9rem, 2.8vw, 2.75rem);
+    line-height: 1;
+    margin-bottom: var(--esp-2);
+}
+
+.mapa-detalhe-texto {
+    color: var(--cor-texto);
+    opacity: 0.86;
+    margin-bottom: var(--esp-3);
+}
+
+.mapa-provas-rotulo {
+    font-size: var(--texto-pequeno);
+    color: var(--cor-texto-fraco);
+    margin-bottom: var(--esp-1);
+}
+
+.mapa-provas {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-1);
+}
+
+.mapa-provas a {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid rgba(56, 214, 255, 0.4);
+    border-radius: 999px;
+    color: var(--cor-destaque);
+    text-decoration: none;
+    font-size: var(--texto-pequeno);
+    transition: background 0.3s, border-color 0.3s;
+}
+
+.mapa-provas a:hover {
+    background: rgba(56, 214, 255, 0.1);
+    border-color: var(--cor-destaque);
+}
+
+.mapa-provas a:focus-visible {
+    outline: 2px solid var(--cor-destaque);
+    outline-offset: 3px;
+}
+
+/* ---------- Como trabalho: linha do tempo (servicos/etapas.js) ---------- */
+/* Sem o script, tudo aparece aceso. Com ele (.etapas.ligado), as etapas começam apagadas e o
+   script acende uma a uma (.acesa), preenchendo a linha (--p, de 0 a 1). */
+.etapas {
+    --marco: 64px;
+    margin-top: var(--esp-6);
+    padding: var(--esp-5) var(--esp-4);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: calc(var(--raio) * 3);
+}
+
+.etapas-titulo {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    line-height: 1;
+    margin-bottom: var(--esp-5);
+}
+
+.etapas-corpo {
+    position: relative;
+}
+
+.etapas-lista {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--coluna-gap);
+    position: relative;
+}
+
+/* A linha passa pelo centro dos marcos: do meio da 1ª coluna ao meio da última */
+.etapas-trilho {
+    position: absolute;
+    top: calc(var(--marco) / 2 - 1px);
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: var(--cor-borda);
+}
+
+.etapas-trilho-cheio {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(56, 214, 255, 0.4), var(--cor-destaque));
+    box-shadow: 0 0 12px rgba(56, 214, 255, 0.6);
+    transform: scaleX(var(--p, 1));
+    transform-origin: left;
+    transition: transform 0.6s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+/* Faísca: corre pela linha sem parar depois que tudo acendeu */
+.etapas-faisca {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: #E6FBFF;
+    box-shadow: 0 0 10px 3px var(--cor-destaque), 0 0 24px 6px rgba(56, 214, 255, 0.4);
+    opacity: 0;
+}
+
+.etapas.completo .etapas-faisca {
+    animation: faisca 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes faisca {
+    0%   { left: 0;    opacity: 0; }
+    8%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+}
+
+.etapa {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.etapa-marco {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--marco);
+    height: var(--marco);
+    border-radius: 50%;
+    background: var(--cor-fundo);
+    border: 1px solid var(--cor-borda);
+    margin-bottom: var(--esp-2);
+    transition: border-color 0.5s, box-shadow 0.5s, transform 0.4s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+.etapa-icone {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: var(--cor-destaque);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.etapa-num {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: var(--cor-destaque);
+    margin-bottom: 4px;
+}
+
+.etapa-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.35rem, 1.8vw, 1.75rem);
+    line-height: 1.05;
+    margin-bottom: var(--esp-1);
+}
+
+.etapa-texto {
+    color: var(--cor-texto);
+    opacity: 0.8;
+    font-size: var(--texto-pequeno);
+    line-height: 1.55;
+    max-width: 26ch;
+}
+
+/* Estado aceso (é o padrão sem script) */
+.etapa-marco {
+    border-color: var(--cor-destaque);
+    box-shadow: 0 0 0 5px rgba(56, 214, 255, 0.1), 0 0 26px -4px rgba(56, 214, 255, 0.55);
+}
+
+/* ---------- Com o script: começa apagado e acende etapa por etapa ---------- */
+.etapas.ligado .etapa:not(.acesa) .etapa-marco {
+    border-color: var(--cor-borda);
+    box-shadow: none;
+}
+
+.etapas.ligado .etapa-icone .ic {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.9s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.etapas.ligado .etapa.acesa .etapa-icone .ic {
+    stroke-dashoffset: 0;
+}
+
+.etapas.ligado .etapa.acesa .etapa-icone .ic:nth-child(2) { transition-delay: 0.25s; }
+.etapas.ligado .etapa.acesa .etapa-icone .ic:nth-child(3) { transition-delay: 0.45s; }
+.etapas.ligado .etapa.acesa .etapa-icone .ic:nth-child(4) { transition-delay: 0.6s; }
+
+.etapas.ligado .etapa :is(.etapa-num, .etapa-nome, .etapa-texto) {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+.etapas.ligado .etapa.acesa :is(.etapa-num, .etapa-nome, .etapa-texto) {
+    opacity: 1;
+    transform: none;
+}
+
+.etapas.ligado .etapa.acesa .etapa-texto { opacity: 0.8; }
+.etapas.ligado .etapa.acesa .etapa-nome { transition-delay: 0.1s; }
+.etapas.ligado .etapa.acesa .etapa-texto { transition-delay: 0.2s; }
+
+/* Marco que acabou de acender dá um pulso */
+.etapa.acesa .etapa-marco::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px solid var(--cor-destaque);
+    animation: marco-pulso 1s ease-out 1;
+    pointer-events: none;
+    opacity: 0;
+}
+
+@keyframes marco-pulso {
+    from { transform: scale(1); opacity: 0.8; }
+    to   { transform: scale(1.8); opacity: 0; }
+}
+
+@media (hover: hover) {
+    .etapa:hover .etapa-marco {
+        transform: translateY(-4px) scale(1.06);
+    }
+}

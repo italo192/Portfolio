@@ -1,0 +1,144 @@
+/* Apresentação: o nome grande com o brilho passando. Ao rolar, o parallax.js apaga o nome
+   de baixo para cima (máscara com --en e --f) e a linha abaixo dele some junto. */
+.hero {
+    --nome: clamp(4rem, 19vw, 22rem); /* nome de borda a borda; o responsivo.css ajusta */
+    height: 60vh;
+    display: flex;
+    justify-content: center;
+    color: var(--cor-texto);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* O nome. O brilho é um degradê que passa por dentro das letras (background-clip: text). */
+.text-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: var(--nome);
+    line-height: normal; /* o parallax.js mede as letras supondo a altura normal da linha */
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    background: linear-gradient(90deg, #6F7C88, #6F7C88 40%, #FFFFFF 50%, #6F7C88 60%, #6F7C88) 0 0 no-repeat;
+    background-size: 150px;
+    color: rgba(255, 255, 255, 0.1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: brilho 5s infinite;
+    /* O nome só aparece ACIMA da linha (--en, em px a partir do topo do nome), que sobe com a
+       rolagem. A máscara fica no próprio nome (e não na camada inteira) para o navegador
+       redesenhar só a área do nome a cada quadro. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--en, 3000px) - var(--f, 10px)), transparent var(--en, 3000px));
+    mask-image: linear-gradient(to bottom, #000 calc(var(--en, 3000px) - var(--f, 10px)), transparent var(--en, 3000px));
+}
+
+/* Depois que o nome some (classe posta pelo parallax.js), o brilho pausa */
+.text-wrapper.oculto {
+    animation-play-state: paused;
+    visibility: hidden;
+}
+
+@keyframes brilho {
+    0%, 10% { background-position: -1000px; }
+    20%     { background-position: top left; }
+    90%     { background-position: top right; }
+    100%    { background-position: 1000px; }
+}
+
+/* Faixa de baixo da primeira tela: rótulo profissional, a frase e os botões. Camada fixa
+   própria, acima da seção Sobre (senão os botões não recebem o clique). O parallax.js apaga
+   a faixa ao começar a rolar e a esconde de vez (visibility) quando some. */
+.hero-info {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: calc(var(--z-secao) + 1);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--esp-4);
+    padding: 0 var(--margem) var(--margem);
+    max-width: calc(var(--largura-conteudo) + 2 * var(--margem));
+    margin: 0 auto;
+}
+
+.hero-rotulo {
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+    font-size: var(--texto-medio);
+    line-height: 1.1;
+    color: var(--cor-texto);
+    margin-bottom: var(--esp-1);
+}
+
+.hero-linha {
+    max-width: 46ch;
+    color: var(--cor-texto-fraco);
+}
+
+/* "Aberto a novas oportunidades." fica numa linha própria, logo abaixo do texto */
+.hero-aberto {
+    margin-top: var(--esp-1);
+}
+
+.hero-acoes {
+    display: flex;
+    gap: var(--esp-2);
+    flex-shrink: 0;
+}
+
+/* ---------- Entrada do nome (apresentacao/intro.js) ---------- */
+/* Com JavaScript, o nome fica escondido até a entrada começar, para não piscar inteiro antes.
+   Se o script não rodar, ele aparece sozinho depois de 3 s. */
+.tem-js .hero-content:not(.intro-pronto) {
+    opacity: 0;
+    animation: aparecer-sozinho 0s 3s forwards;
+}
+
+@keyframes aparecer-sozinho {
+    to { opacity: 1; }
+}
+
+/* Durante a entrada, o brilho anda conduzido pelo intro.js (sem a animação de sempre) e a
+   .hero só mostra o que está à esquerda da borda --rev, com uma borda suave. */
+.text-wrapper.intro-revelar {
+    animation: none;
+}
+
+.hero.revelando {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--rev, -200px) - 70px), transparent var(--rev, -200px));
+    mask-image: linear-gradient(90deg, #000 calc(var(--rev, -200px) - 70px), transparent var(--rev, -200px));
+}
+
+/* A faixa de baixo (rótulo e botões) entra logo depois do nome. Animo os filhos, porque a
+   opacidade da própria faixa é controlada pelo parallax.js durante a rolagem. */
+.tem-js .hero-texto,
+.tem-js .hero-acoes {
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+.tem-js.intro-feita .hero-texto,
+.tem-js.intro-feita .hero-acoes {
+    opacity: 1;
+}
+
+.tem-js.intro-feita .hero-texto,
+.tem-js.intro-feita .hero-acoes {
+    transform: none;
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+.tem-js.intro-feita .hero-acoes {
+    transition-delay: 0.12s;
+}

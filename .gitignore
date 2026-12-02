@@ -1,0 +1,18 @@
+# Material interno: não vai para o repositório
+Mapeamento de Projetos.md
+ARCHITECTURE.md
+_dev/
+
+# Segredos e configuração local
+.env
+.env.*
+*.pem
+*.key
+
+# Editor, sistema e ferramentas
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db
+node_modules/
+*.log

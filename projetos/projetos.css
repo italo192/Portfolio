@@ -1,0 +1,350 @@
+/* Projetos: carrossel infinito de cards (projetos/carrossel.js). */
+
+/* O robô some aos poucos por baixo da seção, sem corte reto */
+.projetos::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 160px;
+    background: linear-gradient(to bottom, transparent, var(--cor-fundo));
+    pointer-events: none;
+}
+
+.proj-cabeca {
+    padding-bottom: 0;
+}
+
+/* ---------- Carrossel infinito de cards (projetos/carrossel.js) ---------- */
+/* Sem JavaScript: uma faixa com rolagem lateral. Com o script (.ligado): a faixa anda sozinha
+   em loop, as bordas somem num degradê e a rolagem lateral nativa sai. */
+.proj-carrossel {
+    position: relative;
+    padding: var(--esp-5) 0 var(--esp-6);
+    overflow-x: auto;
+}
+
+/* Com o script, a faixa fica entre as duas setas: os cards não aparecem do lado de fora
+   delas. O respiro igual em cima e embaixo deixa as setas exatamente no meio dos cards. */
+.proj-carrossel.ligado {
+    --lado: calc(var(--margem) + var(--tam-seta) + var(--esp-2));
+    margin: 0 var(--lado);
+    padding: var(--esp-3) 0;
+}
+
+.proj-carrossel.ligado {
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y; /* o dedo na vertical ainda rola a página */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+.proj-carrossel.arrastando {
+    cursor: grabbing;
+}
+
+.proj-faixa {
+    list-style: none;
+    display: flex;
+    gap: var(--esp-3);
+    width: max-content;
+    padding: 0 var(--margem);
+    will-change: transform;
+}
+
+.proj-carrossel.ligado .proj-faixa {
+    padding: 0;
+}
+
+/* Setas nas laterais da faixa, na altura dos cards (só aparecem com o script ligado). Ficam
+   fora do .proj-carrossel para não sumirem no degradê das pontas. */
+.proj-vitrine {
+    --tam-seta: 56px;
+    position: relative;
+}
+
+/* Os respiros da seção ficam por fora (margem), para o meio da vitrine ser o meio dos cards */
+.proj-vitrine:has(.ligado) {
+    margin-top: var(--esp-4);
+}
+
+/* O respiro de baixo fica DENTRO da seção (padding): como margem, ele vazava para fora dela e
+   mostrava a foto fixa do robô entre os Projetos e as Competências. */
+.projetos {
+    padding-bottom: var(--esp-5);
+}
+
+.proj-setas {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%; /* meio dos cards */
+    transform: translateY(-50%);
+    justify-content: space-between;
+    padding: 0 var(--margem);
+    pointer-events: none; /* só os botões recebem o clique; o resto deixa arrastar a faixa */
+    z-index: 2;
+}
+
+.ligado + .proj-setas {
+    display: flex;
+}
+
+.proj-seta {
+    display: grid;
+    place-items: center;
+    width: var(--tam-seta);
+    height: var(--tam-seta);
+    border: 1px solid var(--cor-borda);
+    border-radius: 50%;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+    /* Escondidas até a pessoa clicar/tocar na faixa (carrossel.js põe .setas-visiveis) */
+    opacity: 0;
+    scale: 0.8;
+    pointer-events: none;
+    transition: opacity 0.3s, scale 0.35s cubic-bezier(0.16, 0.8, 0.2, 1),
+                border-color 0.3s, color 0.3s, transform 0.3s cubic-bezier(0.16, 0.8, 0.2, 1), box-shadow 0.3s;
+}
+
+.setas-visiveis .proj-seta,
+.proj-setas:has(:focus-visible) .proj-seta {
+    opacity: 1;
+    scale: 1;
+    pointer-events: auto;
+}
+
+.proj-seta svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.proj-seta:hover {
+    border-color: var(--cor-destaque);
+    color: var(--cor-destaque);
+    box-shadow: 0 0 24px -6px rgba(56, 214, 255, 0.6);
+}
+
+.proj-seta[data-dir="anterior"]:hover { transform: translateX(-3px); }
+.proj-seta[data-dir="proximo"]:hover { transform: translateX(3px); }
+
+.proj-seta:active {
+    transform: scale(0.94);
+}
+
+.proj-seta:focus-visible {
+    outline: 2px solid var(--cor-destaque);
+    outline-offset: 3px;
+}
+
+/* O card: ilustração em cima, nome, número de resultado e tecnologias */
+.proj-card {
+    flex: 0 0 clamp(280px, 30vw, 420px);
+    display: flex;
+    flex-direction: column;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: calc(var(--raio) * 3);
+    overflow: hidden;
+    user-select: none;
+    transition: transform 0.5s cubic-bezier(0.16, 0.8, 0.2, 1), border-color 0.4s, box-shadow 0.5s;
+}
+
+.proj-card:hover,
+.proj-card.destaque {
+    transform: translateY(-10px);
+    border-color: rgba(56, 214, 255, 0.55);
+    box-shadow: 0 24px 60px -24px rgba(56, 214, 255, 0.35);
+}
+
+.proj-card .proj-visual {
+    padding: var(--esp-3) var(--esp-3) var(--esp-2);
+    border-bottom: 1px dashed var(--cor-borda);
+    background: radial-gradient(120% 90% at 50% 0%, rgba(56, 214, 255, 0.07), transparent 70%);
+}
+
+.proj-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    padding: var(--esp-3);
+    flex: 1;
+}
+
+/* O título do projeto */
+.proj-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.75rem, 2.3vw, 2.25rem);
+    line-height: 1;
+    letter-spacing: 0.005em;
+}
+
+/* O número que prova o resultado */
+.proj-dado {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.proj-dado-num {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(2rem, 2.8vw, 2.75rem);
+    line-height: 1;
+    color: var(--cor-destaque);
+    font-variant-numeric: tabular-nums;
+}
+
+.proj-dado-rotulo {
+    color: var(--cor-texto-fraco);
+    font-size: var(--texto-pequeno);
+}
+
+/* Para que serve o projeto */
+.proj-uso {
+    color: var(--cor-texto);
+    opacity: 0.85;
+    line-height: 1.5;
+}
+
+.proj-tec {
+    margin-top: auto;
+    padding-top: var(--esp-2);
+    border-top: 1px dashed var(--cor-borda);
+    font-size: var(--texto-pequeno);
+    color: var(--cor-texto-fraco);
+}
+
+/* ---------- Ilustrações em linha ---------- */
+.proj-visual svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke: var(--cor-destaque);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.proj-visual svg * {
+    vector-effect: non-scaling-stroke;
+}
+
+.proj-visual .fino {
+    stroke-width: 1.2;
+    stroke-opacity: 0.7;
+}
+
+.proj-visual .grosso {
+    stroke-width: 3;
+}
+
+.proj-visual .cheio {
+    fill: rgba(56, 214, 255, 0.14);
+}
+
+.proj-visual .apagado {
+    stroke: var(--cor-borda);
+    stroke-width: 1;
+}
+
+.proj-visual text {
+    stroke: none;
+    fill: var(--cor-texto-fraco);
+    font-family: var(--fonte-texto);
+    font-size: 15px;
+    text-anchor: middle;
+}
+
+.proj-visual text.pequeno {
+    font-size: 12px;
+}
+
+.proj-visual text.grande {
+    fill: var(--cor-texto);
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: 30px;
+}
+
+.proj-visual text.lcd {
+    fill: var(--cor-destaque);
+    text-anchor: start;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+}
+
+/* ---------- Animação de entrada (carrossel.js põe .desenhar e depois .ativo) ---------- */
+/* Os cards sobem em sequência e as ilustrações se desenham traço a traço */
+.proj-carrossel.desenhar .proj-card {
+    opacity: 0;
+    translate: 0 40px;
+    transition: opacity 0.8s ease, translate 0.9s cubic-bezier(0.16, 0.8, 0.2, 1),
+                transform 0.5s cubic-bezier(0.16, 0.8, 0.2, 1), border-color 0.4s, box-shadow 0.5s;
+    transition-delay: calc(var(--i, 0) * 0.09s), calc(var(--i, 0) * 0.09s), 0s, 0s, 0s;
+}
+
+.proj-carrossel.desenhar.ativo .proj-card {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.proj-carrossel.desenhar .proj-visual .tr {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+    transition: stroke-dashoffset 1.4s cubic-bezier(0.7, 0, 0.2, 1), fill-opacity 0.6s;
+}
+
+.proj-carrossel.desenhar.ativo .proj-visual .tr {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+}
+
+.proj-carrossel.desenhar .proj-visual text {
+    opacity: 0;
+    transition: opacity 0.6s;
+}
+
+.proj-carrossel.desenhar.ativo .proj-visual text {
+    opacity: 1;
+    transition-delay: 1s;
+}
+
+/* ---------- "Também fiz" como romaneio ---------- */
+.romaneio {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: var(--coluna-gap);
+    align-items: start;
+}
+
+.romaneio-titulo {
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+    font-size: var(--texto-grande);
+}
+
+.romaneio ul {
+    list-style: none;
+    border-top: 1px dashed var(--cor-borda);
+}
+
+.romaneio li {
+    padding: var(--esp-2) 0;
+    border-bottom: 1px dashed var(--cor-borda);
+    color: var(--cor-texto-fraco);
+}
