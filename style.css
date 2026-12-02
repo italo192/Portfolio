@@ -1,0 +1,2701 @@
+/* Portfólio Italo Oliveira: todos os estilos, na ordem em que a cascata depende.
+   Seções: base, menu, apresentação, sobre mim, projetos, serviços, contato, rodapé e animações. */
+
+/* ======================================================================
+   base/tokens.css
+   ====================================================================== */
+/* Tokens do site: cores, fontes, espaçamentos e camadas. Toda seção usa estes nomes, em vez
+   de escrever a cor ou o tamanho direto, para o site inteiro mudar a partir daqui.
+
+   Pontos de quebra (variável não funciona dentro de @media, então ficam anotados aqui):
+     1024px  celular e tablet. NÃO MUDAR: o parallax.js e o robo.js usam este valor.
+      820px  tablet em pé
+      552px  celular
+      360px  celular pequeno */
+:root {
+    /* Cores */
+    --cor-fundo: #000000;         /* preto de máquina: a foto se funde nele */
+    --cor-superficie: #0A0E12;    /* papel-carbono: talões e blocos */
+    --cor-borda: #22303C;         /* linhas, picote, divisórias */
+    --cor-texto: #E8EEF3;         /* tinta */
+    --cor-texto-fraco: #9AA7B2;   /* tinta fraca: texto de apoio */
+    --cor-destaque: #38D6FF;      /* ciano do leitor (o mesmo do robô) */
+    --cor-aviso: #F2C14E;         /* amarelo de sinalização */
+
+    /* Fontes */
+    --fonte-titulo: 'Big Shoulders Display', 'Arial Narrow', Arial, sans-serif;
+    --fonte-texto: 'Archivo', Arial, Helvetica, sans-serif;
+
+    /* Escala de texto (base 18px, razão 4:3) */
+    --texto-pequeno: 0.875rem;    /* 14 */
+    --texto: 1.125rem;            /* 18 */
+    --texto-medio: 1.5rem;        /* 24 */
+    --texto-grande: 2rem;         /* 32 */
+    --titulo-secao: clamp(2.625rem, 6vw, 4.6875rem); /* 42 a 75 */
+
+    /* Espaçamentos (base 8) */
+    --esp-1: 8px;
+    --esp-2: 16px;
+    --esp-3: 24px;
+    --esp-4: 40px;
+    --esp-5: 64px;
+    --esp-6: 104px;
+    --esp-7: 160px;
+    --esp-8: 240px;
+
+    --largura-conteudo: 1280px;
+    --margem: clamp(20px, 4vw, 56px);   /* margem lateral de TODAS as seções (grid único) */
+    --coluna-gap: clamp(16px, 2vw, 32px);
+    --altura-menu: 72px;
+    --raio: 4px;
+
+    /* Camadas */
+    --z-fundo: -1;
+    --z-foto: 0;
+    --z-secao: 1;
+    --z-menu: 10;
+}
+
+/* ======================================================================
+   base/base.css
+   ====================================================================== */
+/* Base do site inteiro: reset, corpo, fundo, camadas fixas e a classe comum das seções. */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    display: grid;
+    grid-template-columns: 100%;
+    width: 100%;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: var(--fonte-texto);
+    font-size: var(--texto);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Fundo: um único brilho ciano parado, bem fraco, atrás da foto (o reflexo do neon do
+   robô). Sem desfoque e sem animação: não pesa na GPU do celular. */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-fundo);
+    pointer-events: none;
+    background: radial-gradient(60vmax 50vmax at 50% 62%, rgba(56, 214, 255, 0.07), transparent 70%);
+}
+
+a {
+    color: var(--cor-destaque);
+}
+
+/* O atributo hidden sempre esconde, mesmo em elementos com display próprio (ex.: .botao) */
+[hidden] {
+    display: none !important;
+}
+
+/* Foco visível para quem navega pelo teclado */
+:focus-visible {
+    outline: 2px solid var(--cor-destaque);
+    outline-offset: 3px;
+}
+
+/* Link "pular para o conteúdo": só aparece ao receber foco pelo teclado */
+.pular {
+    position: fixed;
+    top: var(--esp-1);
+    left: var(--esp-1);
+    z-index: calc(var(--z-menu) + 1);
+    padding: var(--esp-1) var(--esp-2);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-destaque);
+    transform: translateY(-200%);
+}
+
+.pular:focus {
+    transform: none;
+}
+
+/* Âncoras do menu: param abaixo do menu fixo */
+[id] {
+    scroll-margin-top: var(--altura-menu);
+}
+
+/* ---------- Camadas fixas (não mudar sem refazer os testes do efeito) ---------- */
+.menu {
+    width: 100%;
+    height: 10vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-menu);
+}
+
+.apresentacao {
+    width: 100%;
+    height: 90vh;
+    position: fixed;
+    left: 0;
+    z-index: var(--z-foto);
+    pointer-events: none;
+}
+
+/* ---------- Seções que rolam por cima da foto fixa ---------- */
+/* Toda seção nova usa .secao: fundo opaco e acima da foto, senão o robô aparece por trás. */
+.secao {
+    position: relative;
+    z-index: var(--z-secao);
+    width: 100%;
+    background: var(--cor-fundo);
+}
+
+/* Título de seção comum */
+.secao h2 {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: var(--titulo-secao);
+    line-height: 1;
+    letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* ---------- Grid único: toda seção usa .conteudo, com a mesma margem e largura ---------- */
+.conteudo {
+    max-width: calc(var(--largura-conteudo) + 2 * var(--margem));
+    margin: 0 auto;
+    padding: var(--esp-7) var(--margem);
+}
+
+.secao-titulo {
+    margin-bottom: var(--esp-3);
+}
+
+.secao-intro {
+    max-width: 55ch;
+    font-size: var(--texto-medio);
+    line-height: 1.4;
+    color: var(--cor-texto-fraco);
+    margin-bottom: var(--esp-5);
+}
+
+/* Botões comuns (abertura e contato) */
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 var(--esp-3);
+    border: 1px solid var(--cor-borda);
+    border-radius: 2px;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+
+.botao-principal {
+    border-color: var(--cor-destaque);
+    background: var(--cor-destaque);
+    color: #000;
+}
+
+.botao-pequeno {
+    min-height: 40px;
+    padding: 0 var(--esp-2);
+    font-size: 0.9375rem;
+}
+
+@media (hover: hover) {
+    .botao:hover {
+        border-color: var(--cor-destaque);
+        color: var(--cor-destaque);
+    }
+
+    .botao-principal:hover {
+        background: transparent;
+    }
+}
+
+/* Seleção de texto no tom do leitor */
+::selection {
+    background: var(--cor-destaque);
+    color: #000;
+}
+
+/* Números alinhados (584, 57 s, Nº 0001) */
+.talao-numero,
+.serv-talao,
+.passos-lista {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ======================================================================
+   nav-menu/menu.css
+   ====================================================================== */
+/* Menu fixo de vidro escuro. O link da seção onde a pessoa está fica com sublinhado ciano
+   (classe .ativo, posta pelo nav-menu/menu.js). */
+.navbar {
+    width: min(720px, 92vw);
+    min-height: 48px;
+    border-radius: 24px;
+    background: rgba(10, 14, 18, 0.6);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--cor-borda);
+    font-family: var(--fonte-texto);
+}
+
+.nav-botoes {
+    display: flex;
+    min-height: 48px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 var(--esp-3);
+    gap: var(--esp-3);
+}
+
+.seletor-linguagem {
+    display: flex;
+    gap: 4px;
+}
+
+.nav-links {
+    display: flex;
+    gap: var(--esp-3);
+    white-space: nowrap;
+}
+
+.lang-btn,
+.menu-item,
+.menu-abrir {
+    position: relative;
+    color: var(--cor-texto-fraco);
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    padding: 6px 4px;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s;
+}
+
+.lang-btn:focus:not(:focus-visible),
+.menu-item:focus:not(:focus-visible),
+.menu-abrir:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* Idioma escolhido */
+.lang-btn[aria-pressed="true"] {
+    color: var(--cor-texto);
+}
+
+/* Sublinhado: fixo no link da seção atual; ao passar o mouse, só em telas com mouse (no toque
+   o :hover "gruda" depois do toque). */
+.menu-item::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 0;
+    height: 2px;
+    background: var(--cor-destaque);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+}
+
+.menu-item.ativo {
+    color: var(--cor-texto);
+}
+
+.menu-item.ativo::after {
+    transform: scaleX(1);
+}
+
+@media (hover: hover) {
+    .menu-item:hover,
+    .lang-btn:hover {
+        color: var(--cor-texto);
+    }
+
+    .menu-item:hover::after {
+        transform: scaleX(1);
+    }
+}
+
+/* O botão "Menu" só existe no celular (veja o responsivo.css) */
+.menu-abrir {
+    display: none;
+}
+
+/* ======================================================================
+   nav-menu/responsivo.css
+   ====================================================================== */
+/* Só media queries do menu. */
+
+@media (max-width: 680px) {
+    .menu .nav-links {
+        gap: var(--esp-2);
+    }
+}
+
+/* Celular: idioma à esquerda e um botão "Menu" à direita, que abre a lista de links embaixo
+   (o menu.js liga a classe .aberto). */
+@media (max-width: 552px) {
+    .menu .navbar {
+        position: relative;
+    }
+
+    .menu .menu-abrir {
+        display: block;
+        color: var(--cor-texto);
+        min-height: 44px;
+        padding: 0 var(--esp-1);
+    }
+
+    .menu .nav-links {
+        display: none;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0;
+        padding: var(--esp-1);
+        background: rgba(10, 14, 18, 0.96);
+        border: 1px solid var(--cor-borda);
+        border-radius: 16px;
+    }
+
+    .menu .nav-links.aberto {
+        display: flex;
+    }
+
+    .menu .menu-item {
+        font-size: var(--texto);
+        padding: 12px var(--esp-2);
+        min-height: 48px;
+    }
+
+    .menu .menu-item::after {
+        left: var(--esp-2);
+        right: auto;
+        width: 24px;
+    }
+
+    .menu .lang-btn {
+        min-height: 44px;
+        min-width: 40px;
+    }
+}
+
+/* ======================================================================
+   apresentacao/apresentacao.css
+   ====================================================================== */
+/* Apresentação: o nome grande com o brilho passando. Ao rolar, o parallax.js apaga o nome
+   de baixo para cima (máscara com --en e --f) e a linha abaixo dele some junto. */
+.hero {
+    --nome: clamp(4rem, 19vw, 22rem); /* nome de borda a borda; o responsivo.css ajusta */
+    height: 60vh;
+    display: flex;
+    justify-content: center;
+    color: var(--cor-texto);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* O nome. O brilho é um degradê que passa por dentro das letras (background-clip: text). */
+.text-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: var(--nome);
+    line-height: normal; /* o parallax.js mede as letras supondo a altura normal da linha */
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    background: linear-gradient(90deg, #6F7C88, #6F7C88 40%, #FFFFFF 50%, #6F7C88 60%, #6F7C88) 0 0 no-repeat;
+    background-size: 150px;
+    color: rgba(255, 255, 255, 0.1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: brilho 5s infinite;
+    /* O nome só aparece ACIMA da linha (--en, em px a partir do topo do nome), que sobe com a
+       rolagem. A máscara fica no próprio nome (e não na camada inteira) para o navegador
+       redesenhar só a área do nome a cada quadro. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--en, 3000px) - var(--f, 10px)), transparent var(--en, 3000px));
+    mask-image: linear-gradient(to bottom, #000 calc(var(--en, 3000px) - var(--f, 10px)), transparent var(--en, 3000px));
+}
+
+/* Depois que o nome some (classe posta pelo parallax.js), o brilho pausa */
+.text-wrapper.oculto {
+    animation-play-state: paused;
+    visibility: hidden;
+}
+
+@keyframes brilho {
+    0%, 10% { background-position: -1000px; }
+    20%     { background-position: top left; }
+    90%     { background-position: top right; }
+    100%    { background-position: 1000px; }
+}
+
+/* Faixa de baixo da primeira tela: rótulo profissional, a frase e os botões. Camada fixa
+   própria, acima da seção Sobre (senão os botões não recebem o clique). O parallax.js apaga
+   a faixa ao começar a rolar e a esconde de vez (visibility) quando some. */
+.hero-info {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: calc(var(--z-secao) + 1);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--esp-4);
+    padding: 0 var(--margem) var(--margem);
+    max-width: calc(var(--largura-conteudo) + 2 * var(--margem));
+    margin: 0 auto;
+}
+
+.hero-rotulo {
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+    font-size: var(--texto-medio);
+    line-height: 1.1;
+    color: var(--cor-texto);
+    margin-bottom: var(--esp-1);
+}
+
+.hero-linha {
+    max-width: 46ch;
+    color: var(--cor-texto-fraco);
+}
+
+/* "Aberto a novas oportunidades." fica numa linha própria, logo abaixo do texto */
+.hero-aberto {
+    margin-top: var(--esp-1);
+}
+
+.hero-acoes {
+    display: flex;
+    gap: var(--esp-2);
+    flex-shrink: 0;
+}
+
+/* ---------- Entrada do nome (apresentacao/intro.js) ---------- */
+/* Com JavaScript, o nome fica escondido até a entrada começar, para não piscar inteiro antes.
+   Se o script não rodar, ele aparece sozinho depois de 3 s. */
+.tem-js .hero-content:not(.intro-pronto) {
+    opacity: 0;
+    animation: aparecer-sozinho 0s 3s forwards;
+}
+
+@keyframes aparecer-sozinho {
+    to { opacity: 1; }
+}
+
+/* Durante a entrada, o brilho anda conduzido pelo intro.js (sem a animação de sempre) e a
+   .hero só mostra o que está à esquerda da borda --rev, com uma borda suave. */
+.text-wrapper.intro-revelar {
+    animation: none;
+}
+
+.hero.revelando {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--rev, -200px) - 70px), transparent var(--rev, -200px));
+    mask-image: linear-gradient(90deg, #000 calc(var(--rev, -200px) - 70px), transparent var(--rev, -200px));
+}
+
+/* A faixa de baixo (rótulo e botões) entra logo depois do nome. Animo os filhos, porque a
+   opacidade da própria faixa é controlada pelo parallax.js durante a rolagem. */
+.tem-js .hero-texto,
+.tem-js .hero-acoes {
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+.tem-js.intro-feita .hero-texto,
+.tem-js.intro-feita .hero-acoes {
+    opacity: 1;
+}
+
+.tem-js.intro-feita .hero-texto,
+.tem-js.intro-feita .hero-acoes {
+    transform: none;
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+.tem-js.intro-feita .hero-acoes {
+    transition-delay: 0.12s;
+}
+
+/* ======================================================================
+   apresentacao/responsivo.css
+   ====================================================================== */
+/* Só media queries da apresentação. As alturas do .hero foram ajustadas pelo Italo. */
+
+@media (max-width: 1024px) {
+    .hero {
+        --nome: 19vw; /* a fonte é condensada: o nome ocupa quase a largura toda */
+    }
+}
+
+@media (max-width: 779px) {
+    .hero {
+        height: 51vh;
+    }
+}
+
+@media (max-width: 670px) {
+    .hero {
+        height: 41vh;
+    }
+
+    .hero-info {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--esp-3);
+    }
+
+    .hero-acoes .botao {
+        flex: 1;
+    }
+}
+
+/* ======================================================================
+   sobre-mim/about.css
+   ====================================================================== */
+/* Camada fixa da foto. Ela começa no topo da tela e vai até 124vh, para a foto poder subir
+   sem ser cortada. A foto fica encostada no fundo da camada, ou seja, surge na metade de
+   baixo da tela.
+
+   A foto só aparece ABAIXO da linha (--ei, em px a partir do topo dela), que sobe com a
+   rolagem: ela surge aos poucos, com a testa escura. Depois a foto sobe (--ty) até o lugar
+   do nome. A máscara fica na própria foto (e não na camada inteira) para o navegador
+   redesenhar só a área da foto a cada quadro. */
+.developer-human {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 124vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    pointer-events: none;
+}
+
+.developer-me {
+    position: relative;
+    width: min(36vw, 84vh);
+    height: auto;
+    display: block;
+    transform: translateY(var(--ty, 0px));
+    will-change: transform;
+    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--ei, 3000px) - 20vh), #000 var(--ei, 3000px));
+    mask-image: linear-gradient(to bottom, transparent calc(var(--ei, 3000px) - 20vh), #000 var(--ei, 3000px));
+}
+
+/* O developer fica embaixo e o robô cobre ele por cima, os dois do mesmo tamanho e na
+   posição original (o developer NÃO é encolhido nem deslocado para caber no robô).
+   A "lanterna" é uma bola que o robo.js move com --mx e --my (em px, a partir do canto da
+   foto) e abre com --raio:
+   - no robô a bola é um FURO (o robô some dentro dela);
+   - no developer a bola é a ÚNICA parte visível (o developer só aparece dentro dela).
+   Assim, com a bola fechada só o robô aparece, e dentro da bola aparece o developer
+   inteiro, inclusive o cabelo e os ombros que passam do contorno do robô. */
+/* As máscaras da bola só existem enquanto a bola está aberta (a classe .lanterna é ligada
+   pelo robo.js). Com a bola fechada, o developer fica escondido e o robô não tem máscara:
+   o navegador não precisa compor 3 máscaras juntas enquanto a foto sobe na rolagem. */
+.developer-recorte {
+    display: block;
+    width: 100%;
+    visibility: hidden;
+}
+
+.developer-foto {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.developer-robo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.lanterna .developer-recorte {
+    visibility: visible;
+    -webkit-mask-image: radial-gradient(circle var(--raio, 0px) at var(--mx, -999px) var(--my, -999px), #000 0, #000 55%, transparent 100%);
+    mask-image: radial-gradient(circle var(--raio, 0px) at var(--mx, -999px) var(--my, -999px), #000 0, #000 55%, transparent 100%);
+}
+
+.lanterna .developer-robo {
+    -webkit-mask-image: radial-gradient(circle var(--raio, 0px) at var(--mx, -999px) var(--my, -999px), transparent 0, transparent 55%, #000 100%);
+    mask-image: radial-gradient(circle var(--raio, 0px) at var(--mx, -999px) var(--my, -999px), transparent 0, transparent 55%, #000 100%);
+}
+
+/* Modo de teste ?teste=semrobo: só o developer, sem robô e sem bola (veja o robo.js) */
+.teste-semrobo .developer-robo { display: none; }
+.teste-semrobo .developer-recorte { visibility: visible; }
+
+/* ---------- A seção e o texto "Sobre mim" ---------- */
+/* A seção tem a altura da rolagem do efeito. Ela não tem fundo: a foto fixa aparece por
+   trás. O texto fica acima da foto (z-index) e rola normalmente. */
+.sobre-mim {
+    position: relative;
+    z-index: var(--z-secao);
+    width: 100%;
+    min-height: 200vh;
+}
+
+/* Desktop: o texto entra nas laterais da foto, que fica no centro (36vw). Começa abaixo da
+   primeira tela, para só aparecer depois de o nome sumir. */
+.sobre-texto {
+    /* acima da foto fixa (as duas estão dentro da mesma seção) */
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr min(36vw, 84vh) 1fr;
+    column-gap: var(--coluna-gap);
+    align-items: start;
+    padding: 115vh var(--margem) var(--esp-6);
+}
+
+.sobre-bloco {
+    max-width: 34ch;
+}
+
+.sobre-bloco:first-child {
+    grid-column: 1;
+    justify-self: end;
+}
+
+.sobre-onde {
+    grid-column: 3;
+    justify-self: start;
+}
+
+.sobre-titulo {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: var(--titulo-secao);
+    line-height: 1;
+    margin-bottom: var(--esp-3);
+}
+
+.sobre-bloco p {
+    color: var(--cor-texto-fraco);
+    margin-bottom: var(--esp-2);
+}
+
+/* "Com o que trabalho" como placa de máquina: rótulo e valor lado a lado, linhas tracejadas */
+.placa {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, min-content) 1fr; /* cresce até a palavra mais longa caber */
+    border-top: 1px dashed var(--cor-borda);
+}
+
+.placa dt,
+.placa dd {
+    padding: var(--esp-2) 0;
+    border-bottom: 1px dashed var(--cor-borda);
+}
+
+.placa dt {
+    font-weight: 600;
+    color: var(--cor-texto);
+    padding-right: var(--esp-2);
+}
+
+.placa dd {
+    color: var(--cor-texto-fraco);
+}
+
+/* ---------- Texto surgindo (sobre-mim/surgir.js), a mesma entrada do nome ---------- */
+.surgir-palavra {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.surgir .surgir-peca {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.6em);
+    filter: blur(8px);
+}
+
+.surgir.surgir-rodando .surgir-peca {
+    animation: surgir-peca 0.9s cubic-bezier(0.16, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes surgir-peca {
+    to {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+    }
+}
+
+/* ======================================================================
+   sobre-mim/responsivo.css
+   ====================================================================== */
+/* Só media queries da foto. Em telas menores, 36vw deixa a foto pequena demais para ir
+   de perto do nome até o fim da tela. O limite de altura (84vh) continua. */
+
+/* Tablet e celular: a foto é maior e a base dela se apaga num degradê preto, em vez de
+   terminar numa borda reta no fim da tela. Assim a cabeça pode ficar perto do nome.
+   A foto tem 2 máscaras juntas: a da linha que revela a foto (--ei) e a do degradê.
+   --base-apagada: 1 avisa o parallax.js de que há degradê. */
+@media (max-width: 1024px) {
+    .developer-me {
+        --base-apagada: 1;
+        width: min(70vw, 84vh);
+        -webkit-mask-image:
+            linear-gradient(to bottom, transparent calc(var(--ei, 3000px) - 20vh), #000 var(--ei, 3000px)),
+            linear-gradient(to bottom, #000 55%, transparent 100%);
+        mask-image:
+            linear-gradient(to bottom, transparent calc(var(--ei, 3000px) - 20vh), #000 var(--ei, 3000px)),
+            linear-gradient(to bottom, #000 55%, transparent 100%);
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+    }
+}
+
+@media (max-width: 820px) {
+    .developer-me {
+        width: min(80vw, 84vh);
+    }
+}
+
+@media (max-width: 600px) {
+    .developer-me {
+        width: min(100vw, 84vh);
+    }
+}
+
+/* Texto do "Sobre mim" em telas até 1024px: a foto é larga demais para ter texto ao lado.
+   Os blocos vêm depois do efeito, um embaixo do outro, com fundo próprio, e rolam por cima
+   da foto. */
+@media (max-width: 1024px) {
+    .sobre-texto {
+        display: flex;
+        flex-direction: column;
+        gap: var(--esp-3);
+        padding: 120vh var(--esp-2) var(--esp-5);
+        max-width: 640px;
+        margin: 0 auto;
+    }
+
+    .sobre-bloco,
+    .sobre-onde {
+        max-width: none;
+        background: rgba(10, 14, 18, 0.92);
+        border: 1px solid var(--cor-borda);
+        border-radius: var(--raio);
+        padding: var(--esp-3);
+    }
+}
+
+/* ======================================================================
+   projetos/projetos.css
+   ====================================================================== */
+/* Projetos: carrossel infinito de cards (projetos/carrossel.js). */
+
+/* O robô some aos poucos por baixo da seção, sem corte reto */
+.projetos::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 160px;
+    background: linear-gradient(to bottom, transparent, var(--cor-fundo));
+    pointer-events: none;
+}
+
+.proj-cabeca {
+    padding-bottom: 0;
+}
+
+/* ---------- Carrossel infinito de cards (projetos/carrossel.js) ---------- */
+/* Sem JavaScript: uma faixa com rolagem lateral. Com o script (.ligado): a faixa anda sozinha
+   em loop, as bordas somem num degradê e a rolagem lateral nativa sai. */
+.proj-carrossel {
+    position: relative;
+    padding: var(--esp-5) 0 var(--esp-6);
+    overflow-x: auto;
+}
+
+/* Com o script, a faixa fica entre as duas setas: os cards não aparecem do lado de fora
+   delas. O respiro igual em cima e embaixo deixa as setas exatamente no meio dos cards. */
+.proj-carrossel.ligado {
+    --lado: calc(var(--margem) + var(--tam-seta) + var(--esp-2));
+    margin: 0 var(--lado);
+    padding: var(--esp-3) 0;
+}
+
+.proj-carrossel.ligado {
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y; /* o dedo na vertical ainda rola a página */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+.proj-carrossel.arrastando {
+    cursor: grabbing;
+}
+
+.proj-faixa {
+    list-style: none;
+    display: flex;
+    gap: var(--esp-3);
+    width: max-content;
+    padding: 0 var(--margem);
+    will-change: transform;
+}
+
+.proj-carrossel.ligado .proj-faixa {
+    padding: 0;
+}
+
+/* Setas nas laterais da faixa, na altura dos cards (só aparecem com o script ligado). Ficam
+   fora do .proj-carrossel para não sumirem no degradê das pontas. */
+.proj-vitrine {
+    --tam-seta: 56px;
+    position: relative;
+}
+
+/* Os respiros da seção ficam por fora (margem), para o meio da vitrine ser o meio dos cards */
+.proj-vitrine:has(.ligado) {
+    margin-top: var(--esp-4);
+}
+
+/* O respiro de baixo fica DENTRO da seção (padding): como margem, ele vazava para fora dela e
+   mostrava a foto fixa do robô entre os Projetos e as Competências. */
+.projetos {
+    padding-bottom: var(--esp-5);
+}
+
+.proj-setas {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%; /* meio dos cards */
+    transform: translateY(-50%);
+    justify-content: space-between;
+    padding: 0 var(--margem);
+    pointer-events: none; /* só os botões recebem o clique; o resto deixa arrastar a faixa */
+    z-index: 2;
+}
+
+.ligado + .proj-setas {
+    display: flex;
+}
+
+.proj-seta {
+    display: grid;
+    place-items: center;
+    width: var(--tam-seta);
+    height: var(--tam-seta);
+    border: 1px solid var(--cor-borda);
+    border-radius: 50%;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+    /* Escondidas até a pessoa clicar/tocar na faixa (carrossel.js põe .setas-visiveis) */
+    opacity: 0;
+    scale: 0.8;
+    pointer-events: none;
+    transition: opacity 0.3s, scale 0.35s cubic-bezier(0.16, 0.8, 0.2, 1),
+                border-color 0.3s, color 0.3s, transform 0.3s cubic-bezier(0.16, 0.8, 0.2, 1), box-shadow 0.3s;
+}
+
+.setas-visiveis .proj-seta,
+.proj-setas:has(:focus-visible) .proj-seta {
+    opacity: 1;
+    scale: 1;
+    pointer-events: auto;
+}
+
+.proj-seta svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.proj-seta:hover {
+    border-color: var(--cor-destaque);
+    color: var(--cor-destaque);
+    box-shadow: 0 0 24px -6px rgba(56, 214, 255, 0.6);
+}
+
+.proj-seta[data-dir="anterior"]:hover { transform: translateX(-3px); }
+.proj-seta[data-dir="proximo"]:hover { transform: translateX(3px); }
+
+.proj-seta:active {
+    transform: scale(0.94);
+}
+
+.proj-seta:focus-visible {
+    outline: 2px solid var(--cor-destaque);
+    outline-offset: 3px;
+}
+
+/* O card: ilustração em cima, nome, número de resultado e tecnologias */
+.proj-card {
+    flex: 0 0 clamp(280px, 30vw, 420px);
+    display: flex;
+    flex-direction: column;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: calc(var(--raio) * 3);
+    overflow: hidden;
+    user-select: none;
+    transition: transform 0.5s cubic-bezier(0.16, 0.8, 0.2, 1), border-color 0.4s, box-shadow 0.5s;
+}
+
+.proj-card:hover,
+.proj-card.destaque {
+    transform: translateY(-10px);
+    border-color: rgba(56, 214, 255, 0.55);
+    box-shadow: 0 24px 60px -24px rgba(56, 214, 255, 0.35);
+}
+
+.proj-card .proj-visual {
+    padding: var(--esp-3) var(--esp-3) var(--esp-2);
+    border-bottom: 1px dashed var(--cor-borda);
+    background: radial-gradient(120% 90% at 50% 0%, rgba(56, 214, 255, 0.07), transparent 70%);
+}
+
+.proj-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    padding: var(--esp-3);
+    flex: 1;
+}
+
+/* O título do projeto */
+.proj-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.75rem, 2.3vw, 2.25rem);
+    line-height: 1;
+    letter-spacing: 0.005em;
+}
+
+/* O número que prova o resultado */
+.proj-dado {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.proj-dado-num {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(2rem, 2.8vw, 2.75rem);
+    line-height: 1;
+    color: var(--cor-destaque);
+    font-variant-numeric: tabular-nums;
+}
+
+.proj-dado-rotulo {
+    color: var(--cor-texto-fraco);
+    font-size: var(--texto-pequeno);
+}
+
+/* Para que serve o projeto */
+.proj-uso {
+    color: var(--cor-texto);
+    opacity: 0.85;
+    line-height: 1.5;
+}
+
+.proj-tec {
+    margin-top: auto;
+    padding-top: var(--esp-2);
+    border-top: 1px dashed var(--cor-borda);
+    font-size: var(--texto-pequeno);
+    color: var(--cor-texto-fraco);
+}
+
+/* ---------- Ilustrações em linha ---------- */
+.proj-visual svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke: var(--cor-destaque);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.proj-visual svg * {
+    vector-effect: non-scaling-stroke;
+}
+
+.proj-visual .fino {
+    stroke-width: 1.2;
+    stroke-opacity: 0.7;
+}
+
+.proj-visual .grosso {
+    stroke-width: 3;
+}
+
+.proj-visual .cheio {
+    fill: rgba(56, 214, 255, 0.14);
+}
+
+.proj-visual .apagado {
+    stroke: var(--cor-borda);
+    stroke-width: 1;
+}
+
+.proj-visual text {
+    stroke: none;
+    fill: var(--cor-texto-fraco);
+    font-family: var(--fonte-texto);
+    font-size: 15px;
+    text-anchor: middle;
+}
+
+.proj-visual text.pequeno {
+    font-size: 12px;
+}
+
+.proj-visual text.grande {
+    fill: var(--cor-texto);
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: 30px;
+}
+
+.proj-visual text.lcd {
+    fill: var(--cor-destaque);
+    text-anchor: start;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+}
+
+/* ---------- Animação de entrada (carrossel.js põe .desenhar e depois .ativo) ---------- */
+/* Os cards sobem em sequência e as ilustrações se desenham traço a traço */
+.proj-carrossel.desenhar .proj-card {
+    opacity: 0;
+    translate: 0 40px;
+    transition: opacity 0.8s ease, translate 0.9s cubic-bezier(0.16, 0.8, 0.2, 1),
+                transform 0.5s cubic-bezier(0.16, 0.8, 0.2, 1), border-color 0.4s, box-shadow 0.5s;
+    transition-delay: calc(var(--i, 0) * 0.09s), calc(var(--i, 0) * 0.09s), 0s, 0s, 0s;
+}
+
+.proj-carrossel.desenhar.ativo .proj-card {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.proj-carrossel.desenhar .proj-visual .tr {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+    transition: stroke-dashoffset 1.4s cubic-bezier(0.7, 0, 0.2, 1), fill-opacity 0.6s;
+}
+
+.proj-carrossel.desenhar.ativo .proj-visual .tr {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+}
+
+.proj-carrossel.desenhar .proj-visual text {
+    opacity: 0;
+    transition: opacity 0.6s;
+}
+
+.proj-carrossel.desenhar.ativo .proj-visual text {
+    opacity: 1;
+    transition-delay: 1s;
+}
+
+/* ---------- "Também fiz" como romaneio ---------- */
+.romaneio {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: var(--coluna-gap);
+    align-items: start;
+}
+
+.romaneio-titulo {
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+    font-size: var(--texto-grande);
+}
+
+.romaneio ul {
+    list-style: none;
+    border-top: 1px dashed var(--cor-borda);
+}
+
+.romaneio li {
+    padding: var(--esp-2) 0;
+    border-bottom: 1px dashed var(--cor-borda);
+    color: var(--cor-texto-fraco);
+}
+
+/* ======================================================================
+   projetos/responsivo.css
+   ====================================================================== */
+/* Só media queries dos Projetos. */
+
+.proj-pontos {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .romaneio {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 552px) {
+    /* Celular: um card por vez. A faixa rola com o dedo e o card encaixa no centro (scroll-snap).
+       Sem movimento automático, sem setas; bolinhas embaixo mostram a posição. */
+    .proj-carrossel {
+        padding: var(--esp-3) 0 var(--esp-2);
+    }
+
+    .proj-carrossel.ligado {
+        --lado: 0px;
+        margin: 0;
+        padding: var(--esp-2) 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        touch-action: auto;
+        cursor: auto;
+        scrollbar-width: none;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .proj-carrossel.ligado::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* O 1º e o último card também ficam no centro: margem de metade do que sobra */
+    .proj-carrossel.ligado .proj-faixa {
+        gap: var(--esp-2);
+        padding: 0 calc((100vw - 80vw) / 2);
+        transform: none !important;
+    }
+
+    .proj-carrossel.ligado .proj-card {
+        flex: 0 0 80vw;
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
+    }
+
+    /* Só os 12 originais: as cópias são do loop do computador */
+    .proj-carrossel.ligado .proj-card[data-copia] {
+        display: none;
+    }
+
+    .proj-vitrine:has(.ligado) {
+        margin-top: var(--esp-3);
+    }
+
+    .proj-setas {
+        display: none !important;
+    }
+
+    /* Menos vazio entre as bolinhas e a seção seguinte */
+    .projetos {
+        padding-bottom: 0;
+    }
+
+    /* Bolinhas */
+    .proj-pontos {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: var(--esp-1) var(--margem) var(--esp-2);
+    }
+
+    .proj-ponto {
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: var(--cor-borda);
+        cursor: pointer;
+        transition: width 0.3s cubic-bezier(0.16, 0.8, 0.2, 1), background 0.3s;
+    }
+
+    .proj-ponto.ativo {
+        width: 22px;
+        background: var(--cor-destaque);
+    }
+
+    /* Card mais baixo: ilustração menor e menos espaço interno */
+    .proj-card .proj-visual {
+        padding: var(--esp-2) var(--esp-2) var(--esp-1);
+    }
+
+    .proj-card .proj-visual svg {
+        max-height: 150px;
+    }
+
+    .proj-corpo {
+        padding: var(--esp-2);
+        gap: var(--esp-1);
+    }
+
+    .proj-nome {
+        font-size: 1.6rem;
+    }
+
+    .proj-uso {
+        font-size: 0.9375rem;
+        line-height: 1.45;
+    }
+
+    .proj-tec {
+        padding-top: var(--esp-1);
+        font-size: 0.8125rem;
+    }
+}
+
+/* ======================================================================
+   servicos/servicos.css
+   ====================================================================== */
+/* Serviços: mapa de conexões (servicos/mapa.js). O centro é o negócio de quem contrata; os
+   serviços ficam em volta, ligados por fios tracejados que correm devagar. O serviço ativo acende
+   o fio, um pulso de luz corre do centro até ele, e o painel ao lado desenha a ilustração e lista
+   os projetos que o provam. Depois, "Como trabalho". */
+.mapa {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--esp-5);
+    align-items: center;
+}
+
+/* ---------- O mapa ---------- */
+.mapa-palco {
+    position: relative;
+    aspect-ratio: 1 / 0.92;
+}
+
+.mapa-fios {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.mapa-fio,
+.mapa-pulso {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+}
+
+/* Fio parado: tracejado que corre do centro para fora */
+.mapa-fio {
+    stroke: var(--cor-borda);
+    stroke-width: 1.5;
+    stroke-dasharray: 1.6 1.6;
+    animation: fio-corre 6s linear infinite;
+    transition: stroke 0.4s;
+}
+
+@keyframes fio-corre {
+    to { stroke-dashoffset: -32; }
+}
+
+.mapa-fio.ativo {
+    stroke: var(--cor-destaque);
+    stroke-dasharray: none;
+}
+
+/* Pulso: um trecho de luz que corre do centro até o serviço ativo */
+.mapa-pulso {
+    stroke: #BFF3FF;
+    stroke-width: 3;
+    stroke-dasharray: 14 86;
+    stroke-dashoffset: 14;
+    opacity: 0;
+    filter: drop-shadow(0 0 4px var(--cor-destaque));
+}
+
+.mapa-pulso.ativo {
+    opacity: 1;
+    animation: pulso-corre 1.6s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+
+@keyframes pulso-corre {
+    from { stroke-dashoffset: 14; }
+    to   { stroke-dashoffset: -86; }
+}
+
+/* O centro: círculo com um anel que pulsa */
+.mapa-centro {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(104px, 13vw, 150px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #0E1A22, var(--cor-superficie) 70%);
+    border: 1px solid rgba(56, 214, 255, 0.5);
+    box-shadow: 0 0 40px -8px rgba(56, 214, 255, 0.45), inset 0 0 24px rgba(56, 214, 255, 0.08);
+    text-align: center;
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+    line-height: 1;
+    padding: var(--esp-2);
+}
+
+.mapa-centro::before,
+.mapa-centro::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px solid var(--cor-destaque);
+    animation: anel 3.2s ease-out infinite;
+    pointer-events: none;
+}
+
+.mapa-centro::after {
+    animation-delay: 1.6s;
+}
+
+@keyframes anel {
+    from { transform: scale(1); opacity: 0.6; }
+    to   { transform: scale(1.7); opacity: 0; }
+}
+
+/* Os serviços: flutuam devagar, cada um no seu ritmo */
+.mapa-no {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 12px 18px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 999px;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    animation: flutua 5s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.8s);
+    transition: border-color 0.35s, background 0.35s, box-shadow 0.35s, scale 0.35s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+@keyframes flutua {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+.mapa-no-num {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--cor-texto-fraco);
+    transition: color 0.35s;
+}
+
+.mapa-no-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+    line-height: 1;
+}
+
+.mapa-no:hover {
+    border-color: rgba(56, 214, 255, 0.5);
+}
+
+.mapa-no.ativo {
+    border-color: var(--cor-destaque);
+    background: #0B1A22;
+    box-shadow: 0 0 0 4px rgba(56, 214, 255, 0.12), 0 0 32px -6px rgba(56, 214, 255, 0.6);
+    scale: 1.08;
+}
+
+.mapa-no.ativo .mapa-no-num {
+    color: var(--cor-destaque);
+}
+
+.mapa-no:focus-visible {
+    outline: 2px solid var(--cor-destaque);
+    outline-offset: 4px;
+}
+
+/* ---------- O painel ---------- */
+.mapa-painel {
+    position: relative;
+    padding: var(--esp-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: calc(var(--raio) * 3);
+    background: var(--cor-superficie);
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+}
+
+.mapa-ilustra {
+    padding-bottom: var(--esp-3);
+    border-bottom: 1px dashed var(--cor-borda);
+}
+
+.mapa-ilustra svg {
+    max-height: 240px;
+}
+
+/* A ilustração se desenha traço a traço a cada troca de serviço */
+.mapa-ilustra .tr {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.7, 0, 0.2, 1), fill-opacity 0.6s;
+}
+
+.mapa-ilustra.desenhar .tr {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+}
+
+.mapa-ilustra text {
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.mapa-ilustra.desenhar text {
+    opacity: 1;
+    transition-delay: 0.8s;
+}
+
+.mapa-detalhe {
+    display: none;
+}
+
+.mapa-detalhe.ativo {
+    display: block;
+    animation: detalhe-entra 0.6s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+@keyframes detalhe-entra {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.mapa-detalhe-num {
+    display: block;
+    color: var(--cor-destaque);
+    font-size: var(--texto-pequeno);
+    letter-spacing: 0.12em;
+    margin-bottom: var(--esp-1);
+}
+
+.mapa-detalhe-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.9rem, 2.8vw, 2.75rem);
+    line-height: 1;
+    margin-bottom: var(--esp-2);
+}
+
+.mapa-detalhe-texto {
+    color: var(--cor-texto);
+    opacity: 0.86;
+    margin-bottom: var(--esp-3);
+}
+
+.mapa-provas-rotulo {
+    font-size: var(--texto-pequeno);
+    color: var(--cor-texto-fraco);
+    margin-bottom: var(--esp-1);
+}
+
+.mapa-provas {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-1);
+}
+
+.mapa-provas a {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid rgba(56, 214, 255, 0.4);
+    border-radius: 999px;
+    color: var(--cor-destaque);
+    text-decoration: none;
+    font-size: var(--texto-pequeno);
+    transition: background 0.3s, border-color 0.3s;
+}
+
+.mapa-provas a:hover {
+    background: rgba(56, 214, 255, 0.1);
+    border-color: var(--cor-destaque);
+}
+
+.mapa-provas a:focus-visible {
+    outline: 2px solid var(--cor-destaque);
+    outline-offset: 3px;
+}
+
+/* ---------- Como trabalho: linha do tempo (servicos/etapas.js) ---------- */
+/* Sem o script, tudo aparece aceso. Com ele (.etapas.ligado), as etapas começam apagadas e o
+   script acende uma a uma (.acesa), preenchendo a linha (--p, de 0 a 1). */
+.etapas {
+    --marco: 64px;
+    margin-top: var(--esp-6);
+    padding: var(--esp-5) var(--esp-4);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: calc(var(--raio) * 3);
+}
+
+.etapas-titulo {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    line-height: 1;
+    margin-bottom: var(--esp-5);
+}
+
+.etapas-corpo {
+    position: relative;
+}
+
+.etapas-lista {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--coluna-gap);
+    position: relative;
+}
+
+/* A linha passa pelo centro dos marcos: do meio da 1ª coluna ao meio da última */
+.etapas-trilho {
+    position: absolute;
+    top: calc(var(--marco) / 2 - 1px);
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: var(--cor-borda);
+}
+
+.etapas-trilho-cheio {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(56, 214, 255, 0.4), var(--cor-destaque));
+    box-shadow: 0 0 12px rgba(56, 214, 255, 0.6);
+    transform: scaleX(var(--p, 1));
+    transform-origin: left;
+    transition: transform 0.6s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+/* Faísca: corre pela linha sem parar depois que tudo acendeu */
+.etapas-faisca {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: #E6FBFF;
+    box-shadow: 0 0 10px 3px var(--cor-destaque), 0 0 24px 6px rgba(56, 214, 255, 0.4);
+    opacity: 0;
+}
+
+.etapas.completo .etapas-faisca {
+    animation: faisca 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes faisca {
+    0%   { left: 0;    opacity: 0; }
+    8%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+}
+
+.etapa {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.etapa-marco {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--marco);
+    height: var(--marco);
+    border-radius: 50%;
+    background: var(--cor-fundo);
+    border: 1px solid var(--cor-borda);
+    margin-bottom: var(--esp-2);
+    transition: border-color 0.5s, box-shadow 0.5s, transform 0.4s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+.etapa-icone {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: var(--cor-destaque);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.etapa-num {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: var(--cor-destaque);
+    margin-bottom: 4px;
+}
+
+.etapa-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.35rem, 1.8vw, 1.75rem);
+    line-height: 1.05;
+    margin-bottom: var(--esp-1);
+}
+
+.etapa-texto {
+    color: var(--cor-texto);
+    opacity: 0.8;
+    font-size: var(--texto-pequeno);
+    line-height: 1.55;
+    max-width: 26ch;
+}
+
+/* Estado aceso (é o padrão sem script) */
+.etapa-marco {
+    border-color: var(--cor-destaque);
+    box-shadow: 0 0 0 5px rgba(56, 214, 255, 0.1), 0 0 26px -4px rgba(56, 214, 255, 0.55);
+}
+
+/* ---------- Com o script: começa apagado e acende etapa por etapa ---------- */
+.etapas.ligado .etapa:not(.acesa) .etapa-marco {
+    border-color: var(--cor-borda);
+    box-shadow: none;
+}
+
+.etapas.ligado .etapa-icone .ic {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.9s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.etapas.ligado .etapa.acesa .etapa-icone .ic {
+    stroke-dashoffset: 0;
+}
+
+.etapas.ligado .etapa.acesa .etapa-icone .ic:nth-child(2) { transition-delay: 0.25s; }
+.etapas.ligado .etapa.acesa .etapa-icone .ic:nth-child(3) { transition-delay: 0.45s; }
+.etapas.ligado .etapa.acesa .etapa-icone .ic:nth-child(4) { transition-delay: 0.6s; }
+
+.etapas.ligado .etapa :is(.etapa-num, .etapa-nome, .etapa-texto) {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+.etapas.ligado .etapa.acesa :is(.etapa-num, .etapa-nome, .etapa-texto) {
+    opacity: 1;
+    transform: none;
+}
+
+.etapas.ligado .etapa.acesa .etapa-texto { opacity: 0.8; }
+.etapas.ligado .etapa.acesa .etapa-nome { transition-delay: 0.1s; }
+.etapas.ligado .etapa.acesa .etapa-texto { transition-delay: 0.2s; }
+
+/* Marco que acabou de acender dá um pulso */
+.etapa.acesa .etapa-marco::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px solid var(--cor-destaque);
+    animation: marco-pulso 1s ease-out 1;
+    pointer-events: none;
+    opacity: 0;
+}
+
+@keyframes marco-pulso {
+    from { transform: scale(1); opacity: 0.8; }
+    to   { transform: scale(1.8); opacity: 0; }
+}
+
+@media (hover: hover) {
+    .etapa:hover .etapa-marco {
+        transform: translateY(-4px) scale(1.06);
+    }
+}
+
+/* ======================================================================
+   servicos/responsivo.css
+   ====================================================================== */
+/* Só media queries dos Serviços. */
+/* Como trabalho: linha vertical à esquerda, cada etapa ao lado do seu marco */
+@media (max-width: 820px) {
+    .etapas {
+        --marco: 52px;
+        padding: var(--esp-4) var(--esp-3);
+    }
+
+    .etapas-lista {
+        grid-template-columns: 1fr;
+        gap: var(--esp-4);
+    }
+
+    .etapas-trilho {
+        top: calc(var(--marco) / 2);
+        bottom: calc(var(--marco) / 2);
+        left: calc(var(--marco) / 2 - 1px);
+        right: auto;
+        width: 2px;
+        height: auto;
+    }
+
+    .etapas-trilho-cheio {
+        background: linear-gradient(180deg, rgba(56, 214, 255, 0.4), var(--cor-destaque));
+        transform: scaleY(var(--p, 1));
+        transform-origin: top;
+    }
+
+    .etapas-faisca {
+        top: 0;
+        left: 50%;
+        margin: -5px 0 0 -5px;
+    }
+
+    .etapas.completo .etapas-faisca {
+        animation-name: faisca-vertical;
+    }
+
+    @keyframes faisca-vertical {
+        0%   { top: 0;    opacity: 0; }
+        8%   { opacity: 1; }
+        92%  { opacity: 1; }
+        100% { top: 100%; opacity: 0; }
+    }
+
+    .etapa {
+        display: grid;
+        grid-template-columns: var(--marco) 1fr;
+        column-gap: var(--esp-3);
+        align-items: start;
+        text-align: left;
+    }
+
+    .etapa-marco {
+        grid-row: span 3;
+        margin-bottom: 0;
+    }
+
+    .etapa-texto {
+        max-width: none;
+    }
+}
+
+/* Mapa em cima, painel embaixo */
+@media (max-width: 900px) {
+    .mapa {
+        grid-template-columns: 1fr;
+        gap: var(--esp-4);
+    }
+
+    .mapa-palco {
+        max-width: 620px;
+        width: 100%;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 552px) {
+    .mapa-palco {
+        aspect-ratio: 1 / 1.05;
+    }
+
+    .mapa-no {
+        padding: 8px 12px;
+    }
+
+    .mapa-no-nome {
+        font-size: 1.05rem;
+    }
+
+    .mapa-painel {
+        padding: var(--esp-3) var(--esp-2);
+    }
+
+    .etapas {
+        padding: var(--esp-4) var(--esp-2);
+    }
+}
+
+/* ======================================================================
+   contato/contato.css
+   ====================================================================== */
+/* Contato: o fechamento do site. O e-mail é o elemento principal, de margem a margem, e ele
+   próprio é o link. As redes são uma linha de texto com sublinhado tracejado. */
+.contato .conteudo {
+    padding-top: var(--esp-7);
+}
+
+/* O fechamento: "Vamos conversar." enorme */
+.contato .secao-titulo {
+    font-size: clamp(3.5rem, 11vw, 11rem);
+    line-height: 0.9;
+    margin-bottom: var(--esp-5);
+}
+
+/* Duas colunas: a chamada e o e-mail à esquerda; disponibilidade e links à direita */
+.cont-grade {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: var(--esp-5);
+    align-items: start;
+}
+
+.cont-lado {
+    padding: var(--esp-4);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+}
+
+.cont-frase {
+    max-width: 52ch;
+    font-size: var(--texto-medio);
+    line-height: 1.35;
+    color: var(--cor-texto-fraco);
+    margin-bottom: var(--esp-5);
+}
+
+.cont-email {
+    display: inline-block;
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+    line-height: 1.05;
+    color: var(--cor-texto);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+@media (hover: hover) {
+    .cont-email:hover {
+        color: var(--cor-destaque);
+        border-bottom-color: var(--cor-destaque);
+    }
+}
+
+.cont-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-2);
+    margin: var(--esp-2) 0 var(--esp-4);
+}
+
+/* Aviso "E-mail copiado": um carimbo amarelo */
+.cont-aviso:not(:empty) {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 2px solid var(--cor-aviso);
+    color: var(--cor-aviso);
+    font-size: var(--texto-pequeno);
+    font-weight: 600;
+    transform: rotate(-3deg);
+}
+
+.cont-status {
+    font-weight: 500;
+    color: var(--cor-texto);
+    padding-bottom: var(--esp-3);
+    border-bottom: 1px dashed var(--cor-borda);
+}
+
+.cont-redes {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--esp-1);
+}
+
+.cont-redes li {
+    border-bottom: 1px dashed var(--cor-borda);
+}
+
+.cont-redes li:has(a[hidden]) {
+    display: none;
+}
+
+.cont-redes a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    color: var(--cor-texto);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s, padding-left 0.2s;
+}
+
+@media (hover: hover) {
+    .cont-redes a:hover {
+        color: var(--cor-destaque);
+        padding-left: 6px;
+    }
+}
+
+.cont-diagnostico {
+    margin-top: var(--esp-3);
+    font-size: 0.9375rem;
+    color: var(--cor-texto-fraco);
+}
+
+.cont-lado-rotulo {
+    font-size: var(--texto-pequeno);
+    color: var(--cor-texto-fraco);
+    margin-bottom: var(--esp-1);
+}
+
+/* ---------- Formulário (contato/contato.js) ---------- */
+.cont-form {
+    position: relative;
+    border: 1px solid var(--cor-borda);
+    border-radius: calc(var(--raio) * 3);
+    background: var(--cor-superficie);
+    overflow: hidden;
+}
+
+/* Barra de janela, com as três luzes */
+.cont-form-topo {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    padding: 12px var(--esp-3);
+    border-bottom: 1px solid var(--cor-borda);
+    font-size: var(--texto-pequeno);
+    color: var(--cor-texto-fraco);
+}
+
+.cont-form-luzes {
+    display: flex;
+    gap: 6px;
+}
+
+.cont-form-luzes i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cor-borda);
+}
+
+.cont-form-luzes i:first-child {
+    background: var(--cor-destaque);
+    box-shadow: 0 0 8px var(--cor-destaque);
+}
+
+.cont-form-campos {
+    display: grid;
+    gap: var(--esp-3);
+    padding: var(--esp-4) var(--esp-4) var(--esp-2);
+    transition: opacity 0.5s, filter 0.5s, transform 0.6s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.cont-campo {
+    display: grid;
+    gap: 6px;
+}
+
+.cont-campo label {
+    font-size: var(--texto-pequeno);
+    font-weight: 600;
+    color: var(--cor-texto-fraco);
+    letter-spacing: 0.02em;
+}
+
+.cont-campo input,
+.cont-campo textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font: inherit;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.cont-campo textarea {
+    resize: vertical;
+    min-height: 130px;
+}
+
+.cont-campo input:focus,
+.cont-campo textarea:focus {
+    outline: none;
+    border-color: var(--cor-destaque);
+    box-shadow: 0 0 0 3px rgba(56, 214, 255, 0.15);
+}
+
+.cont-campo [aria-invalid="true"] {
+    border-color: var(--cor-aviso);
+}
+
+.cont-erro {
+    min-height: 1.2em;
+    font-size: 0.8125rem;
+    color: var(--cor-aviso);
+}
+
+.cont-form-base {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 var(--esp-4) var(--esp-4);
+    transition: opacity 0.4s;
+}
+
+.cont-enviar {
+    gap: 10px;
+}
+
+.cont-enviar svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    transition: transform 0.3s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+    .cont-enviar:hover svg {
+        transform: translate(3px, -3px);
+    }
+}
+
+/* Durante o envio: os campos se apagam e o palco do voo aparece por cima */
+.cont-form.enviando .cont-form-campos {
+    opacity: 0.12;
+    filter: blur(3px);
+    transform: scale(0.97);
+}
+
+.cont-form.enviando .cont-form-base {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cont-voo {
+    position: absolute;
+    inset: 46px 0 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.cont-form.enviando .cont-voo {
+    opacity: 1;
+}
+
+.cont-rota {
+    position: absolute;
+    inset: 10% 0 30%;
+    width: 100%;
+    height: 60%;
+    overflow: visible;
+}
+
+.cont-rota path {
+    fill: none;
+    stroke: rgba(56, 214, 255, 0.45);
+    stroke-width: 2;
+    stroke-dasharray: 2 10;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.cont-envelope {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    width: 72px;
+    translate: -50% -50%;
+}
+
+.cont-envelope svg {
+    display: block;
+    width: 100%;
+    fill: #0B1A22;
+    stroke: var(--cor-destaque);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 10px rgba(56, 214, 255, 0.6));
+}
+
+.cont-envelope-aba {
+    fill: none;
+    transform-origin: 32px 4px;
+}
+
+/* Pontinhos de dado que voam dos campos para o envelope (criados pelo script) */
+.cont-dado {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: #E6FBFF;
+    box-shadow: 0 0 8px 2px var(--cor-destaque);
+    pointer-events: none;
+}
+
+/* Status do envio */
+.cont-passos {
+    list-style: none;
+    display: none;
+    gap: 10px;
+    padding: 0 var(--esp-4) var(--esp-4);
+    position: relative;
+}
+
+.cont-form.enviando .cont-passos,
+.cont-form.enviado .cont-passos {
+    display: grid;
+}
+
+.cont-passos li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--texto-pequeno);
+    color: var(--cor-texto-fraco);
+    opacity: 0.35;
+    transition: opacity 0.3s, color 0.3s;
+}
+
+.cont-passos li.agora,
+.cont-passos li.feito {
+    opacity: 1;
+    color: var(--cor-texto);
+}
+
+.cont-passo-marca {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--cor-borda);
+    flex-shrink: 0;
+}
+
+.cont-passos li.agora .cont-passo-marca {
+    border-color: var(--cor-destaque) transparent var(--cor-destaque) transparent;
+    animation: girar 0.8s linear infinite;
+}
+
+.cont-passos li.feito .cont-passo-marca {
+    border-color: var(--cor-destaque);
+    background: var(--cor-destaque);
+}
+
+.cont-passos li.feito .cont-passo-marca::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 4px;
+    height: 8px;
+    border: solid #000;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+@keyframes girar {
+    to { transform: rotate(360deg); }
+}
+
+/* Depois do envio: campos voltam limpos, o status fica e aparece "Escrever outra" */
+.cont-form.enviado .cont-form-campos {
+    display: none;
+}
+
+.cont-form.enviado .cont-form-base {
+    display: none;
+}
+
+.cont-form.enviado .cont-passos {
+    padding-top: var(--esp-4);
+}
+
+.cont-resultado {
+    padding: 0 var(--esp-4) var(--esp-4);
+}
+
+/* ======================================================================
+   contato/responsivo.css
+   ====================================================================== */
+/* Só media queries do Contato. */
+@media (max-width: 900px) {
+    .cont-grade {
+        grid-template-columns: 1fr;
+        gap: var(--esp-4);
+    }
+}
+
+@media (max-width: 552px) {
+    .cont-frase {
+        font-size: var(--texto);
+    }
+
+    .cont-lado {
+        padding: var(--esp-3) var(--esp-2);
+    }
+
+    .cont-form-campos {
+        padding: var(--esp-3) var(--esp-2) var(--esp-1);
+    }
+
+    .cont-form-base,
+    .cont-passos,
+    .cont-resultado {
+        padding-left: var(--esp-2);
+        padding-right: var(--esp-2);
+    }
+
+    .cont-enviar {
+        width: 100%;
+    }
+}
+
+/* ======================================================================
+   rodape/rodape.css
+   ====================================================================== */
+/* Rodapé: faixa cinza-escura. Em cima, três colunas: nome e cargo; e-mail e telefone; botões
+   redondos das redes. Embaixo, uma linha divisória e o © centralizado. */
+.rodape {
+    background: #1B1D20;
+    border-top: 1px solid #26292D;
+}
+
+/* Conteúdo mais estreito e centrado: as três partes ficam mais perto do meio da faixa */
+.rodape .conteudo.rodape-topo {
+    max-width: calc(1040px + 2 * var(--margem));
+}
+
+.rodape-topo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--esp-3);
+    padding-top: var(--esp-3);
+    padding-bottom: var(--esp-3);
+}
+
+.rodape-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--cor-texto);
+    margin-bottom: 4px;
+}
+
+.rodape-cargo {
+    color: var(--cor-texto-fraco);
+    font-size: var(--texto-pequeno);
+}
+
+.rodape-contatos {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px var(--esp-3);
+    font-size: var(--texto-pequeno);
+}
+
+.rodape-contatos li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.rodape-contatos svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--cor-texto);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.rodape-contatos a {
+    color: var(--cor-texto);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 0.2s;
+}
+
+.rodape-redes {
+    list-style: none;
+    display: flex;
+    gap: 10px;
+}
+
+.rodape-redes a {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #2A2D31;
+    color: var(--cor-texto);
+    transition: background 0.25s, color 0.25s, transform 0.25s cubic-bezier(0.16, 0.8, 0.2, 1), box-shadow 0.25s;
+}
+
+.rodape-redes svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.rodape-redes svg.cheio {
+    fill: currentColor;
+    stroke: none;
+}
+
+@media (hover: hover) {
+    .rodape-contatos a:hover {
+        color: var(--cor-destaque);
+    }
+
+    .rodape-redes a:hover {
+        background: var(--cor-destaque);
+        color: #000;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px -6px rgba(56, 214, 255, 0.6);
+    }
+}
+
+.rodape-contatos a:focus-visible,
+.rodape-redes a:focus-visible {
+    outline: 2px solid var(--cor-destaque);
+    outline-offset: 3px;
+}
+
+/* Linha do © */
+.rodape-base {
+    border-top: 1px solid #2E3135;
+    padding: var(--esp-2) var(--margem);
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--cor-texto-fraco);
+}
+
+/* ---------- Telas menores: continua em linha, só mais apertado ---------- */
+@media (max-width: 900px) {
+    .rodape-topo {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: var(--esp-2);
+    }
+
+    .rodape-contatos {
+        font-size: 0.8125rem;
+    }
+}
+
+/* Celular: nome e redes na mesma linha; e-mail e telefone lado a lado embaixo */
+@media (max-width: 700px) {
+    .rodape-topo {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "marca redes"
+            "contatos contatos";
+        align-items: center;
+        row-gap: var(--esp-2);
+    }
+
+    .rodape-marca { grid-area: marca; }
+    .rodape-redes { grid-area: redes; }
+
+    .rodape-contatos {
+        grid-area: contatos;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        font-size: 0.75rem;
+    }
+
+    .rodape-contatos li {
+        gap: 6px;
+    }
+
+    .rodape-contatos svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .rodape-cargo {
+        font-size: 0.8125rem;
+        line-height: 1.3;
+    }
+
+    .rodape-redes a {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* ======================================================================
+   base/animacoes.css
+   ====================================================================== */
+/* Estados das animações (js/animacoes.js). Os estados escondidos só valem com .js-anim no
+   <html>, posta pelo script quando o GSAP carregou e não há "reduzir movimento". Sem isso, tudo
+   fica visível. .pronto = entrada terminada. Só transform e opacity. */
+
+/* Régua ciano que "lê" o título da seção */
+.secao-titulo {
+    position: relative;
+}
+
+.secao-titulo::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -12px;
+    width: 56px;
+    height: 3px;
+    background: var(--cor-destaque);
+    transform-origin: left;
+}
+
+/* Peças criadas pelo script */
+.talao-tampa,
+.talao-laser,
+.serv-trilho,
+.cont-feixe {
+    position: absolute;
+    pointer-events: none;
+}
+
+.talao-tampa {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: var(--cor-superficie);
+}
+
+.talao-laser {
+    top: -4px;
+    bottom: -4px;
+    left: -2px;
+    width: 2px;
+    background: #BFF3FF;
+    box-shadow: 0 0 6px 1px var(--cor-destaque);
+    opacity: 0;
+}
+
+.serv-trilho {
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--cor-destaque);
+    transform-origin: left;
+    opacity: 0;
+}
+
+.cont-feixe {
+    left: var(--margem);
+    right: var(--margem);
+    top: 0;
+    height: 2px;
+    background: var(--cor-destaque);
+    box-shadow: 0 0 14px 2px rgba(56, 214, 255, 0.55);
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .js-anim .talao-barras {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .js-anim .serv-linha,
+    .js-anim .contato .conteudo {
+        position: relative;
+    }
+
+    .js-anim :is(.projetos .secao-titulo, .servicos .secao-titulo, .projetos .secao-intro, .servicos .secao-intro,
+                 .romaneio-titulo, .romaneio li, .passos-titulo, .passos-lista li, .rodape .conteudo > *):not(.pronto),
+    .js-anim .serv-linha:not(.pronto) > :not(.serv-trilho),
+    .js-anim .contato .conteudo:not(.pronto) > :not(.cont-feixe) {
+        opacity: 0;
+    }
+
+    .js-anim .secao-titulo::after {
+        transform: scaleX(0);
+        transition: transform 0.7s cubic-bezier(0.7, 0, 0.2, 1) 0.15s;
+    }
+
+    .js-anim .lido::after {
+        transform: scaleX(1);
+    }
+
+    /* Pressionar: resposta física */
+    .botao:active,
+    .lang-btn:active,
+    .menu-abrir:active {
+        transform: scale(0.97);
+    }
+
+    /* Menu do celular: a lista abre e os itens entram em sequência (ação do usuário) */
+    @media (max-width: 552px) {
+        .menu .nav-links.aberto {
+            animation: menu-abre 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        }
+
+        .menu .nav-links.aberto .menu-item {
+            animation: menu-item 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        }
+
+        .menu .nav-links.aberto .menu-item:nth-child(2) { animation-delay: 0.03s; }
+        .menu .nav-links.aberto .menu-item:nth-child(3) { animation-delay: 0.06s; }
+        .menu .nav-links.aberto .menu-item:nth-child(4) { animation-delay: 0.09s; }
+        .menu .nav-links.aberto .menu-item:nth-child(5) { animation-delay: 0.12s; }
+    }
+}
+
+@keyframes menu-abre {
+    from { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes menu-item {
+    from { opacity: 0; transform: translateX(-8px); }
+}
+
+/* Hover: só com mouse e sem "reduzir movimento". A transição só liga depois da entrada
+   (.pronto), para não brigar com o GSAP. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .serv-linha.pronto .serv-trilho {
+        transition: opacity 0.3s;
+    }
+
+    .serv-linha.pronto:hover .serv-trilho {
+        opacity: 0.7;
+    }
+
+    html:not(.js-anim) .serv-nome,
+    .serv-linha.pronto .serv-nome {
+        transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.3s;
+    }
+
+    html:not(.js-anim) .serv-linha:hover .serv-nome,
+    .serv-linha.pronto:hover .serv-nome {
+        transform: translateX(12px);
+    }
+
+    /* Botões: barra ciano que cresce na base */
+    .botao {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .botao::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: var(--cor-destaque);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s cubic-bezier(0.7, 0, 0.2, 1);
+    }
+
+    .botao:hover::before {
+        transform: scaleX(1);
+    }
+}

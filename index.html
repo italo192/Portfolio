@@ -13,7 +13,7 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Italo Oliveira | Desenvolvedor Python | Integrações, dados e automação">
     <meta property="og:description" content="Faço o trabalho repetitivo desaparecer: sistemas que rodam sozinhos, em produção, sem ninguém vigiando. Aberto a novas oportunidades.">
-    <meta property="og:image" content="assets/img/og.jpg">
+    <meta property="og:image" content="assets/og.jpg">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:locale:alternate" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
@@ -26,47 +26,21 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Big+Shoulders+Display:wght@600;800&display=swap">
 
     <!-- A foto do robô é a primeira imagem que aparece: começa a baixar já -->
-    <link rel="preload" as="image" href="sobre-mim/imagem/robo-1200.webp"
-          imagesrcset="sobre-mim/imagem/robo-800.webp 800w, sobre-mim/imagem/robo-1200.webp 1200w"
+    <link rel="preload" as="image" href="assets/robo-1200.webp"
+          imagesrcset="assets/robo-800.webp 800w, assets/robo-1200.webp 1200w"
           imagesizes="(max-width: 600px) 100vw, (max-width: 1024px) 80vw, 36vw">
 
-    <!-- CSS: tokens e base, depois cada seção (o responsivo de cada uma vem logo depois) -->
-    <link rel="stylesheet" href="base/tokens.css?v=2">
-    <link rel="stylesheet" href="base/base.css?v=3">
-    <link rel="stylesheet" href="nav-menu/menu.css?v=4">
-    <link rel="stylesheet" href="nav-menu/responsivo.css?v=4">
-    <link rel="stylesheet" href="apresentacao/apresentacao.css?v=12">
-    <link rel="stylesheet" href="apresentacao/responsivo.css?v=3">
-    <link rel="stylesheet" href="sobre-mim/about.css?v=19">
-    <link rel="stylesheet" href="sobre-mim/responsivo.css?v=8">
-    <link rel="stylesheet" href="projetos/projetos.css?v=12">
-    <link rel="stylesheet" href="projetos/responsivo.css?v=12">
-    <link rel="stylesheet" href="servicos/servicos.css?v=6">
-    <link rel="stylesheet" href="servicos/responsivo.css?v=6">
-    <link rel="stylesheet" href="contato/contato.css?v=5">
-    <link rel="stylesheet" href="contato/responsivo.css?v=4">
-    <link rel="stylesheet" href="rodape/rodape.css?v=9">
-    <link rel="stylesheet" href="base/animacoes.css?v=4">
+    <!-- CSS: um arquivo só (style.css reúne base, menu e cada seção, na ordem da cascata) -->
+    <link rel="stylesheet" href="style.css?v=1">
 
-    <!-- Scripts: defer mantém a ordem e só roda depois de a página estar montada -->
-    <script defer src="js/portfolio.js?v=2"></script>
-    <script defer src="apresentacao/intro.js?v=3"></script>
-    <script defer src="js/parallax.js?v=14"></script>
-    <script defer src="sobre-mim/robo.js?v=10"></script>
-    <script defer src="sobre-mim/surgir.js?v=1"></script>
-    <script defer src="projetos/talao.js?v=2"></script>
-    <script defer src="projetos/carrossel.js?v=10"></script>
-    <script defer src="servicos/mapa.js?v=1"></script>
-    <script defer src="servicos/etapas.js?v=2"></script>
-    <script defer src="js/i18n-en.js?v=35"></script>
-    <script defer src="js/i18n.js?v=2"></script>
-    <script defer src="nav-menu/menu.js?v=2"></script>
-    <script defer src="contato/contato.js?v=4"></script>
-    <!-- Animações: GSAP por último, para o efeito do topo nunca esperar a CDN -->
+    <!-- Scripts: defer mantém a ordem e só roda depois de a página estar montada.
+         script.js tem tudo menos as animações; o GSAP vem da CDN e animacoes.js fica por
+         último, para o efeito do topo nunca esperar a CDN. -->
+    <script defer src="script.js?v=1"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
-    <script defer src="js/animacoes.js?v=5"></script>
+    <script defer src="animacoes.js?v=1"></script>
 </head>
 <body>
 <span id="topo"></span>
@@ -126,15 +100,15 @@
         <div class="developer-me">
             <div class="developer-recorte">
                 <img class="developer-foto"
-                     src="sobre-mim/imagem/developer-1200.webp"
-                     srcset="sobre-mim/imagem/developer-800.webp 800w, sobre-mim/imagem/developer-1200.webp 1200w"
+                     src="assets/developer-1200.webp"
+                     srcset="assets/developer-800.webp 800w, assets/developer-1200.webp 1200w"
                      sizes="(max-width: 600px) 100vw, (max-width: 1024px) 80vw, 36vw"
                      width="1211" height="1299"
                      alt="Foto de Italo Oliveira" data-translate-attr="alt:sobre-foto-alt">
             </div>
             <img class="developer-robo"
-                 src="sobre-mim/imagem/robo-1200.webp"
-                 srcset="sobre-mim/imagem/robo-800.webp 800w, sobre-mim/imagem/robo-1200.webp 1200w"
+                 src="assets/robo-1200.webp"
+                 srcset="assets/robo-800.webp 800w, assets/robo-1200.webp 1200w"
                  sizes="(max-width: 600px) 100vw, (max-width: 1024px) 80vw, 36vw"
                  width="1211" height="1299" alt="">
         </div>
