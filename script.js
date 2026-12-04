@@ -1320,8 +1320,9 @@ document.querySelectorAll('.developer-me img').forEach((img) => {
 // 1. Valida (obrigatórios, formato do e-mail, tamanho) e limpa caracteres de controle.
 // 2. Animação: os dados (pontinhos de luz) saem dos campos e entram no envelope; a aba fecha e
 //    o envelope voa pela linha pontilhada. O status mostra cada etapa.
-// 3. Envia direto pelo Web3Forms, que entrega no e-mail do dono do site. Se o envio falhar
-//    (sem rede, serviço fora), o formulário volta preenchido e oferece o app de e-mail.
+// 3. Envia para o App da Web do Google (código em email.gs), que manda o e-mail pela conta do
+//    dono do site. Se o envio falhar (sem rede, serviço fora), o formulário volta preenchido e
+//    oferece o app de e-mail.
 (function () {
     const form = document.getElementById('cont-form');
     if (!form) return;
@@ -1453,28 +1454,20 @@ document.querySelectorAll('.developer-me img').forEach((img) => {
         await envelope.animate(quadros, { duration: 1500, easing: 'cubic-bezier(0.5, 0, 0.4, 1)', fill: 'forwards' }).finished;
     }
 
-    // ---------- Envio direto (Web3Forms) ----------
-    // A chave de acesso é pública por natureza (identifica o formulário, não dá acesso à conta).
-    const ENDERECO = 'https://api.web3forms.com/submit';
-    const CHAVE = '784c52f0-4887-4472-9ffc-a02e5320437b';
-    const LIMITE = 12000; // ms esperando o serviço antes de desistir
+    // ---------- Envio direto (Google Apps Script, ver email.gs) ----------
+    const ENDERECO = 'https://script.google.com/macros/s/AKfycbywP09FrRK_cHPTjvSAr6KfDOEGt1undprDUWVf07p_fB5QC4ruAhYgQcIiNIVqye1kSA/exec';
+    const LIMITE = 20000; // ms esperando o serviço antes de desistir
 
-    // Devolve true só se o serviço confirmar o recebimento. Nada do que foi escrito vai para o console.
+    // Devolve true só se o serviço confirmar o envio. Nada do que foi escrito vai para o console.
+    // O tipo text/plain evita a consulta prévia do navegador (CORS), que o Apps Script não responde.
     async function enviar(dados) {
         const cancelar = new AbortController();
         const relogio = setTimeout(() => cancelar.abort(), LIMITE);
         try {
             const resposta = await fetch(ENDERECO, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                body: JSON.stringify({
-                    access_key: CHAVE,
-                    subject: t('cont-assunto', 'Contato pelo portfólio') + ' - ' + dados.nome,
-                    from_name: dados.nome,
-                    name: dados.nome,
-                    email: dados.email,
-                    message: dados.msg
-                }),
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ name: dados.nome, email: dados.email, message: dados.msg }),
                 signal: cancelar.signal
             });
             const corpo = await resposta.json();

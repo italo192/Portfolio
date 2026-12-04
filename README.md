@@ -12,6 +12,7 @@ Site pessoal em HTML, CSS e JavaScript, sem framework nem etapa de build.
 | `animacoes.js` | Animações com GSAP (carregado por último, depois do GSAP da CDN) |
 | `assets/` | Imagens (foto, robô e imagem de compartilhamento) |
 | `favicon.svg` | Ícone da aba |
+| `email.gs` | Código do Google Apps Script que envia o e-mail do contato |
 
 ## Como ver
 
@@ -19,7 +20,7 @@ Abra o `index.html` com um servidor local (por exemplo, a extensão Live Server 
 
 ## Formulário de contato
 
-Envia direto pelo [Web3Forms](https://web3forms.com) (a chave de acesso fica no `script.js`). Ao publicar o site, ajuste o endereço do formulário no painel do Web3Forms.
+Envia para um App da Web do Google Apps Script, que manda o e-mail pela conta Google do dono do site. O código está em `email.gs` (o site não o carrega). Ao mudar o `email.gs`, cole de novo em script.google.com e use **Implantar → Gerenciar implantações → editar → Nova versão**, que mantém o mesmo endereço.
 
 ## Ao editar
 

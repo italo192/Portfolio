@@ -36,7 +36,7 @@
     <!-- Scripts: defer mantém a ordem e só roda depois de a página estar montada.
          script.js tem tudo menos as animações; o GSAP vem da CDN e animacoes.js fica por
          último, para o efeito do topo nunca esperar a CDN. -->
-    <script defer src="script.js?v=2"></script>
+    <script defer src="script.js?v=3"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
@@ -665,8 +665,8 @@
                 <p class="cont-frase" data-translate="cont-frase">Se o seu time precisa de alguém que tire trabalho manual do caminho, me escreva.</p>
 
                 <!-- Formulário (contato/contato.js): valida os campos e, ao enviar, anima os dados
-                     indo para o envelope, que voa pela linha pontilhada. O envio é direto, pelo serviço
-                     Web3Forms; se falhar, oferece abrir o app de e-mail de quem escreveu. -->
+                     indo para o envelope, que voa pela linha pontilhada. O envio é direto, por um App da
+                     Web do Google (email.gs); se falhar, oferece abrir o app de e-mail de quem escreveu. -->
                 <form class="cont-form" id="cont-form" novalidate>
                     <div class="cont-form-topo" aria-hidden="true">
                         <span class="cont-form-luzes"><i></i><i></i><i></i></span>
