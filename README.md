@@ -10,8 +10,7 @@ Site pessoal em HTML, CSS e JavaScript, sem framework nem etapa de build.
 | `style.css` | Todos os estilos: base, menu, apresentação, sobre mim, projetos, serviços, contato, rodapé e animações |
 | `script.js` | Todo o JavaScript, exceto as animações: efeito de rolagem, lanterna, carrossel, mapa de serviços, formulário, menu e tradução PT/EN (os textos em inglês ficam aqui) |
 | `animacoes.js` | Animações com GSAP (carregado por último, depois do GSAP da CDN) |
-| `assets/` | Imagens (foto, robô e imagem de compartilhamento) |
-| `favicon.svg` | Ícone da aba |
+| `assets/` | Imagens (foto, robô, ícones e imagem de compartilhamento) |
 | `email.gs` | Código do Google Apps Script que envia o e-mail do contato |
 
 ## Como ver
