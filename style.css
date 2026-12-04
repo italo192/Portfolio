@@ -2699,3 +2699,27 @@ a {
         transform: scaleX(1);
     }
 }
+
+/* ---------- Contato: armadilha de spam e aviso de falha no envio ---------- */
+.cont-armadilha {
+    display: none;
+}
+
+.cont-falha {
+    display: grid;
+    justify-items: start;
+    gap: var(--esp-2);
+    margin: 0 var(--esp-4) var(--esp-3);
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--cor-aviso);
+    border-radius: var(--raio);
+    color: var(--cor-aviso);
+    font-size: var(--texto-pequeno);
+}
+
+@media (max-width: 552px) {
+    .cont-falha {
+        margin-left: var(--esp-2);
+        margin-right: var(--esp-2);
+    }
+}

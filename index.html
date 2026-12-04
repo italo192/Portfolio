@@ -31,12 +31,12 @@
           imagesizes="(max-width: 600px) 100vw, (max-width: 1024px) 80vw, 36vw">
 
     <!-- CSS: um arquivo só (style.css reúne base, menu e cada seção, na ordem da cascata) -->
-    <link rel="stylesheet" href="style.css?v=1">
+    <link rel="stylesheet" href="style.css?v=2">
 
     <!-- Scripts: defer mantém a ordem e só roda depois de a página estar montada.
          script.js tem tudo menos as animações; o GSAP vem da CDN e animacoes.js fica por
          último, para o efeito do topo nunca esperar a CDN. -->
-    <script defer src="script.js?v=1"></script>
+    <script defer src="script.js?v=2"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
@@ -665,13 +665,15 @@
                 <p class="cont-frase" data-translate="cont-frase">Se o seu time precisa de alguém que tire trabalho manual do caminho, me escreva.</p>
 
                 <!-- Formulário (contato/contato.js): valida os campos e, ao enviar, anima os dados
-                     indo para o envelope, que voa pela linha pontilhada. Sem servidor: no fim, abre o
-                     app de e-mail de quem escreveu, com tudo preenchido, para a pessoa confirmar. -->
+                     indo para o envelope, que voa pela linha pontilhada. O envio é direto, pelo serviço
+                     Web3Forms; se falhar, oferece abrir o app de e-mail de quem escreveu. -->
                 <form class="cont-form" id="cont-form" novalidate>
                     <div class="cont-form-topo" aria-hidden="true">
                         <span class="cont-form-luzes"><i></i><i></i><i></i></span>
                         <span data-translate="cont-form-titulo">Nova mensagem</span>
                     </div>
+                    <!-- Armadilha para robôs de spam: gente não vê nem marca; se vier marcada, nada é enviado -->
+                    <input type="checkbox" name="botcheck" class="cont-armadilha" tabindex="-1" autocomplete="off" aria-hidden="true">
                     <div class="cont-form-campos">
                         <div class="cont-campo">
                             <label for="cont-nome" data-translate="cont-nome">Nome</label>
@@ -688,6 +690,10 @@
                             <textarea id="cont-msg" name="mensagem" rows="5" maxlength="2000" required aria-describedby="cont-msg-erro"></textarea>
                             <span class="cont-erro" id="cont-msg-erro"></span>
                         </div>
+                    </div>
+                    <div class="cont-falha" role="alert" hidden>
+                        <p data-translate="cont-falha">Não foi possível enviar agora. Tente de novo ou mande pelo seu app de e-mail.</p>
+                        <button class="botao botao-pequeno" type="button" id="cont-reserva" data-translate="cont-reserva">Abrir no meu app de e-mail</button>
                     </div>
                     <div class="cont-form-base">
                         <button class="botao botao-principal cont-enviar" type="submit">
@@ -708,7 +714,7 @@
                     <ol class="cont-passos" aria-live="polite">
                         <li data-passo="1"><span class="cont-passo-marca"></span><span data-translate="cont-passo-1">Preparando a mensagem</span></li>
                         <li data-passo="2"><span class="cont-passo-marca"></span><span data-translate="cont-passo-2">Enviando</span></li>
-                        <li data-passo="3"><span class="cont-passo-marca"></span><span data-translate="cont-passo-3">Pronta no seu e-mail: é só confirmar o envio</span></li>
+                        <li data-passo="3"><span class="cont-passo-marca"></span><span data-translate="cont-passo-3">Mensagem enviada. Obrigado pelo contato!</span></li>
                     </ol>
                     <div class="cont-resultado" hidden>
                         <button class="botao botao-pequeno" type="button" id="cont-de-novo" data-translate="cont-de-novo">Escrever outra mensagem</button>
@@ -717,7 +723,7 @@
             </div>
             <div class="cont-lado">
                 <p class="cont-lado-rotulo" data-translate="cont-ou">Ou direto no e-mail</p>
-                <a class="cont-email" id="cont-email" href="mailto:seu-email@exemplo.com">seu-email@exemplo.com</a>
+                <a class="cont-email" id="cont-email" href="mailto:italooliveirascp@gmail.com">italooliveirascp@gmail.com</a>
                 <div class="cont-acoes">
                     <button class="botao botao-pequeno" id="cont-copiar" type="button" data-translate="cont-copiar">Copiar e-mail</button>
                     <span class="cont-aviso" id="cont-aviso" role="status" aria-live="polite"></span>

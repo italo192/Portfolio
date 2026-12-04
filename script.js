@@ -1097,7 +1097,9 @@ document.querySelectorAll('.developer-me img').forEach((img) => {
         "cont-enviar": "Send message",
         "cont-passo-1": "Preparing the message",
         "cont-passo-2": "Sending",
-        "cont-passo-3": "Ready in your email: just confirm sending",
+        "cont-passo-3": "Message sent. Thanks for reaching out!",
+        "cont-falha": "Couldn't send right now. Try again or use your email app.",
+        "cont-reserva": "Open in my email app",
         "cont-de-novo": "Write another message",
         "cont-ou": "Or straight to my email",
         "cont-erro-nome": "Tell me your name.",
@@ -1318,8 +1320,8 @@ document.querySelectorAll('.developer-me img').forEach((img) => {
 // 1. Valida (obrigatórios, formato do e-mail, tamanho) e limpa caracteres de controle.
 // 2. Animação: os dados (pontinhos de luz) saem dos campos e entram no envelope; a aba fecha e
 //    o envelope voa pela linha pontilhada. O status mostra cada etapa.
-// 3. Sem servidor: abre o app de e-mail de quem escreveu, já com assunto e mensagem, para a
-//    pessoa confirmar o envio. O texto final diz exatamente isso.
+// 3. Envia direto pelo Web3Forms, que entrega no e-mail do dono do site. Se o envio falhar
+//    (sem rede, serviço fora), o formulário volta preenchido e oferece o app de e-mail.
 (function () {
     const form = document.getElementById('cont-form');
     if (!form) return;
@@ -1336,6 +1338,9 @@ document.querySelectorAll('.developer-me img').forEach((img) => {
     const resultado = form.querySelector('.cont-resultado');
     const deNovo = form.querySelector('#cont-de-novo');
     const destino = document.getElementById('cont-email');
+    const armadilha = form.querySelector('.cont-armadilha');
+    const falha = form.querySelector('.cont-falha');
+    const reserva = form.querySelector('#cont-reserva');
     if (!campos.nome || !campos.email || !campos.msg || !voo || !rota || !envelope) return;
 
     const t = (chave, pt) => (window.Portfolio && window.Portfolio.i18n ? window.Portfolio.i18n.texto(chave, pt) : pt);
@@ -1448,7 +1453,40 @@ document.querySelectorAll('.developer-me img').forEach((img) => {
         await envelope.animate(quadros, { duration: 1500, easing: 'cubic-bezier(0.5, 0, 0.4, 1)', fill: 'forwards' }).finished;
     }
 
-    // ---------- Abrir o e-mail de quem escreveu ----------
+    // ---------- Envio direto (Web3Forms) ----------
+    // A chave de acesso é pública por natureza (identifica o formulário, não dá acesso à conta).
+    const ENDERECO = 'https://api.web3forms.com/submit';
+    const CHAVE = '784c52f0-4887-4472-9ffc-a02e5320437b';
+    const LIMITE = 12000; // ms esperando o serviço antes de desistir
+
+    // Devolve true só se o serviço confirmar o recebimento. Nada do que foi escrito vai para o console.
+    async function enviar(dados) {
+        const cancelar = new AbortController();
+        const relogio = setTimeout(() => cancelar.abort(), LIMITE);
+        try {
+            const resposta = await fetch(ENDERECO, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify({
+                    access_key: CHAVE,
+                    subject: t('cont-assunto', 'Contato pelo portfólio') + ' - ' + dados.nome,
+                    from_name: dados.nome,
+                    name: dados.nome,
+                    email: dados.email,
+                    message: dados.msg
+                }),
+                signal: cancelar.signal
+            });
+            const corpo = await resposta.json();
+            return resposta.ok && corpo.success === true;
+        } catch (e) {
+            return false;
+        } finally {
+            clearTimeout(relogio);
+        }
+    }
+
+    // ---------- Reserva: abrir o e-mail de quem escreveu ----------
     function abrirEmail(dados) {
         const para = destino ? destino.getAttribute('href').replace(/^mailto:/i, '').split('?')[0] : '';
         const assunto = t('cont-assunto', 'Contato pelo portfólio') + ' - ' + dados.nome;
@@ -1459,35 +1497,53 @@ document.querySelectorAll('.developer-me img').forEach((img) => {
         link.click();
     }
 
+    function recolherEnvelope() {
+        envelope.getAnimations().forEach((a) => a.cancel());
+        if (aba) aba.getAnimations().forEach((a) => a.cancel());
+        passos.forEach((li) => li.classList.remove('agora', 'feito'));
+    }
+
     let ocupado = false;
+    let ultimosDados = null;
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (ocupado) return;
         const dados = validar();
         if (!dados) return;
+        if (armadilha && armadilha.checked) return; // robô de spam
         ocupado = true;
+        ultimosDados = dados;
+        if (falha) falha.hidden = true;
         form.classList.remove('enviado');
         form.classList.add('enviando');
         passo(1);
+        const envio = enviar(dados); // vai em paralelo com a animação
         await dadosParaEnvelope();
         passo(2);
         await fecharEVoar();
-        tudoFeito();
-        await espera(350);
-        form.classList.remove('enviando');
-        form.classList.add('enviado');
-        resultado.hidden = false;
-        abrirEmail(dados);
+        const ok = await envio;
+        if (ok) {
+            tudoFeito();
+            await espera(350);
+            form.classList.remove('enviando');
+            form.classList.add('enviado');
+            resultado.hidden = false;
+        } else {
+            // volta ao formulário, com tudo que a pessoa escreveu
+            form.classList.remove('enviando');
+            recolherEnvelope();
+            if (falha) falha.hidden = false;
+        }
         ocupado = false;
     });
+
+    if (reserva) reserva.addEventListener('click', () => { if (ultimosDados) abrirEmail(ultimosDados); });
 
     if (deNovo) deNovo.addEventListener('click', () => {
         form.reset();
         form.classList.remove('enviado', 'enviando');
         resultado.hidden = true;
-        passos.forEach((li) => li.classList.remove('agora', 'feito'));
-        envelope.getAnimations().forEach((a) => a.cancel());
-        if (aba) aba.getAnimations().forEach((a) => a.cancel());
+        recolherEnvelope();
         campos.nome.focus();
     });
 })();

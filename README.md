@@ -17,6 +17,10 @@ Site pessoal em HTML, CSS e JavaScript, sem framework nem etapa de build.
 
 Abra o `index.html` com um servidor local (por exemplo, a extensão Live Server do VS Code ou `python -m http.server`).
 
+## Formulário de contato
+
+Envia direto pelo [Web3Forms](https://web3forms.com) (a chave de acesso fica no `script.js`). Ao publicar o site, ajuste o endereço do formulário no painel do Web3Forms.
+
 ## Ao editar
 
 - Texto em português: `index.html`. Texto em inglês: o bloco `textosEN` dentro do `script.js`.
@@ -25,4 +29,4 @@ Abra o `index.html` com um servidor local (por exemplo, a extensão Live Server 
 
 ## Falta preencher
 
-E-mail, LinkedIn, GitHub e WhatsApp da seção Contato; links de LinkedIn e GitHub do rodapé; status (cidade, modelo de trabalho, disponibilidade).
+LinkedIn, GitHub e WhatsApp da seção Contato; links de LinkedIn e GitHub do rodapé; status (cidade, modelo de trabalho, disponibilidade).
