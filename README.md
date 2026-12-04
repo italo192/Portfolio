@@ -27,7 +27,3 @@ Envia para um App da Web do Google Apps Script, que manda o e-mail pela conta Go
 - Texto em português: `index.html`. Texto em inglês: o bloco `textosEN` dentro do `script.js`.
 - Depois de mudar `style.css`, `script.js` ou `animacoes.js`, aumente o número `?v=` no `index.html` para o navegador não usar a cópia antiga.
 - Currículo: coloque o arquivo em `assets/curriculo.pdf` e o botão de download aparece sozinho.
-
-## Falta preencher
-
-LinkedIn, GitHub e WhatsApp da seção Contato; links de LinkedIn e GitHub do rodapé; status (cidade, modelo de trabalho, disponibilidade).
